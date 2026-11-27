@@ -1,0 +1,6 @@
+{
+  "name": "CorteCerto — Gestão & Precificação de Açougue",
+  "description": "Sistema simples para gestão de açougue com cálculo automático de rendimento pós-desossa, quebras de caixaria a vácuo, markup, margem por corte, dashboards e quadro Kanban para bovinos, suínos e frango.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
