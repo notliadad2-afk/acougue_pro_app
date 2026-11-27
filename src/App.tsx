@@ -257,7 +257,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen flex flex-col bg-[var(--surface-canvas)] text-[var(--text-primary)] transition-colors">
       <TopBar
         activeTab={activeTab}
         activeStage={activeStage}
@@ -270,7 +270,7 @@ export default function App() {
         onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
       />
 
-      <div className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex gap-6 items-start">
+      <div className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex gap-6 items-start">
         {/* Left Navigation Menu: All Tabs & Sub-options as Clickable Buttons */}
         <LeftSidebarMenu
           activeTab={activeTab}
@@ -299,7 +299,7 @@ export default function App() {
         />
 
         {/* Right Visualization Area */}
-        <main className="flex-1 min-w-0 space-y-6">
+        <main className="flex-1 min-w-0 space-y-5">
           {(activeTab === 'dashboard' || activeTab === 'stages') && (
             <QuickEntryBar
               activeBatch={activeBatch}
@@ -363,7 +363,7 @@ export default function App() {
         </main>
       </div>
 
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-auto transition-colors">
+      <footer className="border-t border-slate-200/80 dark:border-slate-800/90 bg-white/80 dark:bg-slate-900/70 mt-auto transition-colors">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <span>
             CorteCerto · Gestão e Precificação de Açougue (Bovinos, Suínos, Frango e Caixaria a Vácuo)

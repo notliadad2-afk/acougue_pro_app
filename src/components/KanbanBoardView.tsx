@@ -57,9 +57,9 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Header & Search Toolbar */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 transition-colors">
+      <div className="saas-card rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
+          <h1 className="font-display text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
             Quadro Kanban de Produção e Precificação
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -67,10 +67,10 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative">
             <Search
-              className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"
+              className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -78,17 +78,17 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
               placeholder="Buscar lote ou fornecedor..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="h-9 pl-9 pr-3 text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 w-56 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400"
+              className="h-9 pl-8.5 pr-3 text-xs bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700/80 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 w-56 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400 transition-colors"
             />
           </div>
 
           <button
             type="button"
             onClick={onOpenNewBatch}
-            className="h-9 px-3.5 inline-flex items-center gap-1.5 text-xs font-medium text-white bg-red-700 rounded-lg hover:bg-red-800 dark:hover:bg-red-600 transition-colors whitespace-nowrap"
+            className="h-9 px-3.5 inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-red-700 dark:bg-red-600 rounded-lg shadow-2xs hover:bg-red-800 dark:hover:bg-red-500 transition-colors whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-            Adicionar Lote ao Kanban
+            Adicionar Lote
           </button>
         </div>
       </div>
@@ -112,38 +112,38 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
               }}
               onDragLeave={() => setDragOverStage(null)}
               onDrop={() => handleDrop(stage)}
-              className={`rounded-xl border p-3.5 min-h-[420px] transition-colors ${
+              className={`rounded-xl border p-3.5 min-h-[440px] transition-colors ${
                 isDropTarget
-                  ? 'bg-red-50/40 dark:bg-red-950/30 border-red-400 dark:border-red-500/70'
-                  : 'bg-slate-100/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800'
+                  ? 'bg-red-50/50 dark:bg-red-950/30 border-red-400 dark:border-red-500/70'
+                  : 'bg-slate-100/75 dark:bg-slate-900/55 border-slate-200/80 dark:border-slate-800/80'
               }`}
             >
-              <div className="pb-3 mb-3 border-b border-slate-200 dark:border-slate-800">
+              <div className="pb-3 mb-3 border-b border-slate-200/80 dark:border-slate-800">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <h2 className="font-display text-[13px] font-semibold text-slate-900 dark:text-slate-100">
                     0{meta.step}. {meta.title}
                   </h2>
-                  <span className="font-mono text-xs font-semibold text-slate-600 dark:text-slate-400">
+                  <span className="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                     {colBatches.length}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{meta.subtitle}</p>
-                <div className="mt-2 flex items-center justify-between text-xs font-mono text-slate-600 dark:text-slate-400">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{meta.subtitle}</p>
+                <div className="mt-2 flex items-center justify-between text-[11px] font-mono text-slate-600 dark:text-slate-400 tabular-nums">
                   <span>{formatKg(colSellableKg)} líq.</span>
-                  <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+                  <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
                     {formatBRL(colProfit)} lucro
                   </span>
                 </div>
               </div>
 
               {colBatches.length === 0 ? (
-                <div className="py-12 px-4 text-center border border-dashed border-slate-300 dark:border-slate-700 rounded-lg bg-white/50 dark:bg-slate-950/40">
+                <div className="py-12 px-4 text-center border border-dashed border-slate-300/80 dark:border-slate-700/80 rounded-lg bg-white/50 dark:bg-slate-950/35">
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     Nenhum lote nesta etapa. Arraste um card para cá ou crie um novo lote.
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {colSummaries.map((item) => {
                     const b = item.batch;
                     const isSelected = b.id === activeBatchId;
@@ -160,20 +160,20 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
                           setDraggedBatchId(null);
                           setDragOverStage(null);
                         }}
-                        className={`bg-white dark:bg-slate-900 border rounded-lg p-3.5 transition-colors cursor-grab active:cursor-grabbing ${
+                        className={`bg-white dark:bg-slate-900 border rounded-lg p-3.5 shadow-2xs transition-all cursor-grab active:cursor-grabbing ${
                           isSelected
-                            ? 'border-red-700 dark:border-red-500 ring-1 ring-red-700/20 dark:ring-red-500/20'
-                            : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                            ? 'border-red-600 dark:border-red-500 ring-1 ring-red-600/20 dark:ring-red-500/20'
+                            : 'border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                               {PROTEIN_LABELS[b.protein]} ·{' '}
                               {b.mode === 'desossa' ? 'Desossa' : 'Caixaria'} ·{' '}
                               <span className="font-mono">{b.code}</span>
                             </div>
-                            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mt-0.5 truncate">
+                            <h3 className="text-[13px] font-semibold text-slate-900 dark:text-slate-100 mt-0.5 truncate">
                               {b.title}
                             </h3>
                           </div>
@@ -182,62 +182,62 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
                               type="button"
                               onClick={() => onDeleteBatch(b.id)}
                               aria-label={`Remover lote ${b.title}`}
-                              className="p-1 text-slate-400 dark:text-slate-500 hover:text-rose-700 dark:hover:text-rose-400 rounded transition-colors shrink-0"
+                              className="p-1 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-md transition-colors shrink-0"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           )}
                         </div>
 
-                        <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 truncate">
+                        <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 truncate">
                           {b.supplier} · {b.createdAt}
                         </div>
 
-                        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2 text-xs">
+                        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 gap-2 text-xs">
                           <div>
-                            <span className="block text-slate-500 dark:text-slate-400">
+                            <span className="block text-[11px] text-slate-500 dark:text-slate-400">
                               Entrada → Restante
                             </span>
-                            <span className="font-mono font-medium text-slate-900 dark:text-slate-100">
+                            <span className="font-mono font-medium text-slate-900 dark:text-slate-100 tabular-nums">
                               {item.entryWeightKg.toFixed(0)} → {item.remainingWeightKg.toFixed(1)}{' '}
                               kg
                             </span>
                           </div>
                           <div className="text-right">
-                            <span className="block text-slate-500 dark:text-slate-400">
+                            <span className="block text-[11px] text-slate-500 dark:text-slate-400">
                               Custo Real / kg
                             </span>
-                            <span className="font-mono font-semibold text-red-700 dark:text-red-400">
+                            <span className="font-mono font-semibold text-red-700 dark:text-red-400 tabular-nums">
                               {formatBRL(item.averageRealCostPerKg)}
                             </span>
                           </div>
                           <div>
-                            <span className="block text-slate-500 dark:text-slate-400">
+                            <span className="block text-[11px] text-slate-500 dark:text-slate-400">
                               Markup / Bruta
                             </span>
-                            <span className="font-mono text-slate-700 dark:text-slate-300">
+                            <span className="font-mono text-slate-700 dark:text-slate-300 tabular-nums">
                               {item.averageMarkupMultiplier.toFixed(2)}x ·{' '}
                               {formatPct(item.averageGrossMarginPercent)}
                             </span>
                           </div>
                           <div className="text-right">
-                            <span className="block text-slate-500 dark:text-slate-400">
+                            <span className="block text-[11px] text-slate-500 dark:text-slate-400">
                               Lucro Líquido
                             </span>
-                            <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+                            <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                               {formatBRL(item.totalProjectedNetProfit)}
                             </span>
                           </div>
                         </div>
 
-                        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
                               disabled={!prevStage}
                               onClick={() => prevStage && onMoveStage(b.id, prevStage)}
                               aria-label="Mover para etapa anterior"
-                              className="p-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed"
+                              className="h-7 w-7 inline-flex items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                             >
                               <ChevronLeft className="w-3.5 h-3.5" />
                             </button>
@@ -246,7 +246,7 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
                               disabled={!nextStage}
                               onClick={() => nextStage && onMoveStage(b.id, nextStage)}
                               aria-label="Avançar para próxima etapa"
-                              className="p-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed"
+                              className="h-7 w-7 inline-flex items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                             >
                               <ChevronRight className="w-3.5 h-3.5" />
                             </button>
@@ -257,7 +257,7 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
                               type="button"
                               onClick={() => generateBatchPdfReport(item)}
                               aria-label={`Baixar relatório PDF de ${b.title}`}
-                              className="px-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-md inline-flex items-center gap-1 transition-colors whitespace-nowrap"
+                              className="h-7 px-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-md inline-flex items-center gap-1 transition-colors whitespace-nowrap"
                             >
                               <FileText className="w-3 h-3 text-red-700 dark:text-red-400" aria-hidden="true" />
                               PDF
@@ -265,9 +265,9 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
                             <button
                               type="button"
                               onClick={() => onSelectBatchAndInspect(b.id)}
-                              className="px-2.5 py-1 text-xs font-medium text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md transition-colors whitespace-nowrap"
+                              className="h-7 px-2.5 text-xs font-medium text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md transition-colors whitespace-nowrap"
                             >
-                              {isSelected ? 'Editando Etapas' : 'Abrir Etapas'}
+                              {isSelected ? 'Editando' : 'Etapas'}
                             </button>
                           </div>
                         </div>

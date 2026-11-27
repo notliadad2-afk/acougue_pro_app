@@ -90,44 +90,58 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
     onClose();
   };
 
+  const fieldInputClass =
+    'w-full h-9 px-3 text-[13px] bg-white dark:bg-slate-950/90 border border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400 transition-colors';
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="new-batch-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/75"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs"
     >
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h2 id="new-batch-modal-title" className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Lançar Novo Lote de Carne
-          </h2>
+      <div
+        style={{ boxShadow: 'var(--shadow-popover)' }}
+        className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
+      >
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h2
+              id="new-batch-modal-title"
+              className="font-display text-base font-semibold text-slate-900 dark:text-slate-100"
+            >
+              Lançar Novo Lote de Carne
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Preencha os dados da nota para calcular rendimento e markup automaticamente
+            </p>
+          </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar janela"
-            className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="h-8 w-8 inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                 Proteína
               </label>
-              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-slate-950 rounded-lg">
                 {([ProteinType.BOVINO, ProteinType.SUINO, ProteinType.FRANGO] as ProteinType[]).map(
                   (p) => (
                     <button
                       key={p}
                       type="button"
                       onClick={() => handleProteinOrMode(p, mode)}
-                      className={`py-1.5 text-xs font-medium rounded-md transition-colors ${
+                      className={`py-1.5 text-xs font-medium rounded-md transition-all ${
                         protein === p
-                          ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
+                          ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-2xs font-semibold'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                       }`}
                     >
@@ -142,13 +156,13 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                 Modalidade
               </label>
-              <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+              <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-950 rounded-lg">
                 <button
                   type="button"
                   onClick={() => handleProteinOrMode(protein, PurchaseMode.DESOSSA)}
-                  className={`py-1.5 text-xs font-medium rounded-md transition-colors ${
+                  className={`py-1.5 text-xs font-medium rounded-md transition-all ${
                     mode === PurchaseMode.DESOSSA
-                      ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-2xs font-semibold'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                   }`}
                 >
@@ -157,9 +171,9 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleProteinOrMode(protein, PurchaseMode.CAIXARIA)}
-                  className={`py-1.5 text-xs font-medium rounded-md transition-colors ${
+                  className={`py-1.5 text-xs font-medium rounded-md transition-all ${
                     mode === PurchaseMode.CAIXARIA
-                      ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-2xs font-semibold'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                   }`}
                 >
@@ -174,13 +188,13 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
               htmlFor="modal-template-select"
               className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5"
             >
-              Modelo Técnico de Rendimento
+              Modelo Técnico de Rendimento <span className="text-red-600">*</span>
             </label>
             <select
               id="modal-template-select"
               value={templateId}
               onChange={(e) => handleSelectTemplate(e.target.value)}
-              className="w-full h-10 px-3 text-sm bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100"
+              className={fieldInputClass}
             >
               {matchingTemplates.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -190,13 +204,13 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label
                 htmlFor="modal-batch-title"
                 className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5"
               >
-                Identificação do Lote
+                Identificação do Lote <span className="text-red-600">*</span>
               </label>
               <input
                 id="modal-batch-title"
@@ -204,7 +218,7 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full h-10 px-3 text-sm bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100"
+                className={fieldInputClass}
               />
             </div>
 
@@ -220,18 +234,18 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
                 type="text"
                 value={supplier}
                 onChange={(e) => setSupplier(e.target.value)}
-                className="w-full h-10 px-3 text-sm bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100"
+                className={fieldInputClass}
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
               <label
                 htmlFor="modal-batch-weight"
                 className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5"
               >
-                Peso Entrada (kg)
+                Peso Entrada (kg) <span className="text-red-600">*</span>
               </label>
               <input
                 id="modal-batch-weight"
@@ -241,7 +255,7 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
                 step={0.5}
                 value={entryWeightKg}
                 onChange={(e) => setEntryWeightKg(parseFloat(e.target.value) || 0)}
-                className="w-full h-10 px-3 text-sm font-mono bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100"
+                className={`${fieldInputClass} font-mono tabular-nums`}
               />
             </div>
 
@@ -250,7 +264,7 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
                 htmlFor="modal-batch-price"
                 className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5"
               >
-                Preço Nota (R$/kg)
+                Preço Nota (R$/kg) <span className="text-red-600">*</span>
               </label>
               <input
                 id="modal-batch-price"
@@ -260,7 +274,7 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
                 step={0.1}
                 value={entryPricePerKg}
                 onChange={(e) => setEntryPricePerKg(parseFloat(e.target.value) || 0)}
-                className="w-full h-10 px-3 text-sm font-mono bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100"
+                className={`${fieldInputClass} font-mono tabular-nums`}
               />
             </div>
 
@@ -275,7 +289,7 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
                 id="modal-batch-stage"
                 value={stage}
                 onChange={(e) => setStage(e.target.value as KanbanStage)}
-                className="w-full h-10 px-2.5 text-sm bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100"
+                className={fieldInputClass}
               >
                 <option value={KanbanStage.ENTRADA}>1. Entrada</option>
                 <option value={KanbanStage.DESOSSA}>2. Desossa</option>
@@ -285,17 +299,17 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+              className="h-9 px-4 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-sm font-medium text-white bg-red-700 rounded-lg hover:bg-red-800 dark:hover:bg-red-600 transition-colors"
+              className="h-9 px-4 text-xs font-semibold text-white bg-red-700 dark:bg-red-600 rounded-lg shadow-2xs hover:bg-red-800 dark:hover:bg-red-500 transition-colors"
             >
               Criar Lote e Calcular
             </button>

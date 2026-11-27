@@ -47,37 +47,50 @@ const CustomTrendTooltip: React.FC<{
   const d = payload[0].payload;
 
   return (
-    <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg p-3 text-xs min-w-[230px]">
-      <div className="font-semibold text-slate-900 dark:text-slate-100">
+    <div
+      style={{ boxShadow: 'var(--shadow-popover)' }}
+      className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 text-xs min-w-[240px]"
+    >
+      <div className="font-display font-semibold text-slate-900 dark:text-slate-100">
         {d.code} · {d.title}
       </div>
-      <div className="text-slate-500 dark:text-slate-400 mb-2">{d.protein}</div>
-      <div className="space-y-1 border-t border-slate-100 dark:border-slate-700 pt-2">
+      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 mb-2.5">
+        {d.protein}
+      </div>
+      <div className="space-y-1.5 border-t border-slate-100 dark:border-slate-700/80 pt-2">
         <div className="flex items-center justify-between gap-4">
-          <span className="text-emerald-700 dark:text-emerald-400 font-medium">Rendimento Total:</span>
-          <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+          <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+            Rendimento Total
+          </span>
+          <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
             {formatPct(d.yieldPercent)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-red-700 dark:text-red-400 font-medium">Margem Bruta Acum.:</span>
-          <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+          <span className="text-red-700 dark:text-red-400 font-medium">
+            Margem Bruta Acum.
+          </span>
+          <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
             {formatPct(d.accumulatedGrossMarginPercent)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-slate-800 dark:text-slate-200 font-medium">Margem Líquida Acum.:</span>
-          <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+          <span className="text-slate-700 dark:text-slate-200 font-medium">
+            Margem Líquida Acum.
+          </span>
+          <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
             {formatPct(d.accumulatedNetMarginPercent)}
           </span>
         </div>
-        <div className="flex items-center justify-between gap-4 pt-1 border-t border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300">
-          <span>Margem Líq. da Batelada:</span>
-          <span className="font-mono">{formatPct(d.batchNetMarginPercent)}</span>
+        <div className="flex items-center justify-between gap-4 pt-1.5 border-t border-slate-100 dark:border-slate-700/80 text-slate-500 dark:text-slate-400">
+          <span>Margem Líq. da Batelada</span>
+          <span className="font-mono text-slate-800 dark:text-slate-200 tabular-nums">
+            {formatPct(d.batchNetMarginPercent)}
+          </span>
         </div>
-        <div className="flex items-center justify-between gap-4 text-slate-600 dark:text-slate-300">
-          <span>Lucro Acumulado:</span>
-          <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+        <div className="flex items-center justify-between gap-4 text-slate-500 dark:text-slate-400">
+          <span>Lucro Acumulado</span>
+          <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
             {formatBRL(d.accumulatedNetProfit)}
           </span>
         </div>
@@ -133,44 +146,52 @@ export const FinalizedTrendChart: React.FC<FinalizedTrendChartProps> = ({
       ? chartData.reduce((s, d) => s + d.yieldPercent, 0) / chartData.length
       : 0;
 
-  const gridStroke = isDark ? '#1e293b' : '#e2e8f0';
-  const axisTickColor = isDark ? '#94a3b8' : '#475569';
-  const axisLineColor = isDark ? '#334155' : '#cbd5e1';
-  const yieldColor = isDark ? '#34d399' : '#15803d';
-  const grossColor = isDark ? '#f87171' : '#b91c1c';
-  const netColor = isDark ? '#e2e8f0' : '#0f172a';
-  const dotBgStroke = isDark ? '#0f172a' : '#ffffff';
+  const gridStroke = isDark ? '#1e293b' : '#f1f5f9';
+  const axisTickColor = isDark ? '#94a3b8' : '#64748b';
+  const axisLineColor = isDark ? '#334155' : '#e2e8f0';
+  const yieldColor = isDark ? '#34d399' : '#16a34a';
+  const grossColor = isDark ? '#f87171' : '#dc2626';
+  const netColor = isDark ? '#cbd5e1' : '#0f172a';
+  const dotBgStroke = isDark ? '#0d1424' : '#ffffff';
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 transition-colors">
-      <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+    <div className="saas-card rounded-xl p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800/80">
         <div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Tendência de Lucratividade: Rendimento Total vs. Margem Acumulada (Últimas 5 Finalizadas)
+          <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+            Tendência de Lucratividade: Rendimento Total vs. Margem Acumulada
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Acompanhamento sequencial das bateladas finalizadas na etapa{' '}
-            <strong className="text-slate-700 dark:text-slate-200">04. Vitrine / Preço Final</strong>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Últimas 5 bateladas finalizadas na etapa{' '}
+            <strong className="font-medium text-slate-700 dark:text-slate-200">
+              04. Vitrine / Preço Final
+            </strong>
           </p>
         </div>
 
         {chartData.length > 0 && (
-          <div className="flex flex-wrap items-center gap-5 text-xs">
+          <div className="flex flex-wrap items-center gap-6 text-xs">
             <div>
-              <span className="block text-slate-500 dark:text-slate-400">Rendimento Médio</span>
-              <span className="font-mono text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+              <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                Rendimento Médio
+              </span>
+              <span className="font-mono text-sm font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                 {formatPct(avgYield)}
               </span>
             </div>
             <div>
-              <span className="block text-slate-500 dark:text-slate-400">Margem Bruta Acum.</span>
-              <span className="font-mono text-sm font-semibold text-red-700 dark:text-red-400">
+              <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                Margem Bruta Acum.
+              </span>
+              <span className="font-mono text-sm font-semibold text-red-700 dark:text-red-400 tabular-nums">
                 {formatPct(latestPoint.accumulatedGrossMarginPercent)}
               </span>
             </div>
             <div>
-              <span className="block text-slate-500 dark:text-slate-400">Margem Líquida Acum.</span>
-              <span className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                Margem Líquida Acum.
+              </span>
+              <span className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                 {formatPct(latestPoint.accumulatedNetMarginPercent)}
               </span>
             </div>
@@ -186,7 +207,7 @@ export const FinalizedTrendChart: React.FC<FinalizedTrendChartProps> = ({
           <button
             type="button"
             onClick={onOpenKanban}
-            className="mt-3 px-3.5 py-2 text-xs font-medium text-white bg-red-700 rounded-lg hover:bg-red-800 dark:hover:bg-red-600"
+            className="mt-3 h-9 px-4 text-xs font-semibold text-white bg-red-700 dark:bg-red-600 rounded-lg hover:bg-red-800 dark:hover:bg-red-500 transition-colors"
           >
             Finalizar Lote no Quadro Kanban
           </button>
@@ -197,7 +218,7 @@ export const FinalizedTrendChart: React.FC<FinalizedTrendChartProps> = ({
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={chartData}
-                margin={{ top: 12, right: 18, left: 4, bottom: 8 }}
+                margin={{ top: 12, right: 16, left: 2, bottom: 8 }}
                 onClick={(state) => {
                   const idx =
                     typeof state?.activeTooltipIndex === 'number'
@@ -211,7 +232,7 @@ export const FinalizedTrendChart: React.FC<FinalizedTrendChartProps> = ({
                 <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: axisTickColor, fontSize: 12 }}
+                  tick={{ fill: axisTickColor, fontSize: 11 }}
                   axisLine={{ stroke: axisLineColor }}
                   tickLine={false}
                 />
@@ -223,7 +244,7 @@ export const FinalizedTrendChart: React.FC<FinalizedTrendChartProps> = ({
                   tick={{ fill: yieldColor, fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
-                  width={44}
+                  width={42}
                 />
                 <YAxis
                   yAxisId="margin"
@@ -233,14 +254,14 @@ export const FinalizedTrendChart: React.FC<FinalizedTrendChartProps> = ({
                   tick={{ fill: grossColor, fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
-                  width={44}
+                  width={42}
                 />
                 <Tooltip content={<CustomTrendTooltip />} />
                 <Legend
                   wrapperStyle={{
                     fontSize: '12px',
-                    paddingTop: '8px',
-                    color: isDark ? '#cbd5e1' : '#334155',
+                    paddingTop: '10px',
+                    color: isDark ? '#cbd5e1' : '#475569',
                   }}
                 />
                 <Line
@@ -249,9 +270,9 @@ export const FinalizedTrendChart: React.FC<FinalizedTrendChartProps> = ({
                   dataKey="yieldPercent"
                   name="Rendimento Total (%)"
                   stroke={yieldColor}
-                  strokeWidth={2.5}
-                  dot={{ r: 4, fill: yieldColor, strokeWidth: 2, stroke: dotBgStroke }}
-                  activeDot={{ r: 6 }}
+                  strokeWidth={2.25}
+                  dot={{ r: 3.5, fill: yieldColor, strokeWidth: 2, stroke: dotBgStroke }}
+                  activeDot={{ r: 5.5 }}
                 />
                 <Line
                   yAxisId="margin"
@@ -259,9 +280,9 @@ export const FinalizedTrendChart: React.FC<FinalizedTrendChartProps> = ({
                   dataKey="accumulatedGrossMarginPercent"
                   name="Margem Bruta Acumulada (%)"
                   stroke={grossColor}
-                  strokeWidth={2.5}
-                  dot={{ r: 4, fill: grossColor, strokeWidth: 2, stroke: dotBgStroke }}
-                  activeDot={{ r: 6 }}
+                  strokeWidth={2.25}
+                  dot={{ r: 3.5, fill: grossColor, strokeWidth: 2, stroke: dotBgStroke }}
+                  activeDot={{ r: 5.5 }}
                 />
                 <Line
                   yAxisId="margin"
@@ -269,26 +290,26 @@ export const FinalizedTrendChart: React.FC<FinalizedTrendChartProps> = ({
                   dataKey="accumulatedNetMarginPercent"
                   name="Margem Líquida Acumulada (%)"
                   stroke={netColor}
-                  strokeWidth={2}
+                  strokeWidth={1.75}
                   strokeDasharray="5 4"
-                  dot={{ r: 3.5, fill: netColor, strokeWidth: 2, stroke: dotBgStroke }}
-                  activeDot={{ r: 5.5 }}
+                  dot={{ r: 3, fill: netColor, strokeWidth: 2, stroke: dotBgStroke }}
+                  activeDot={{ r: 5 }}
                 />
               </LineChart>
             </ResponsiveContainer>
           </div>
 
-          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+          <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
             <span>
               Eixo esquerdo: Rendimento aproveitável (%) · Eixo direito: Margem acumulada (%)
             </span>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               {chartData.map((pt) => (
                 <button
                   key={pt.batchId}
                   type="button"
                   onClick={() => onSelectBatch(pt.batchId)}
-                  className="px-2 py-1 text-xs font-mono text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded transition-colors"
+                  className="h-7 px-2.5 text-[11px] font-mono text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md transition-colors tabular-nums"
                 >
                   {pt.code}: {formatPct(pt.yieldPercent)}
                 </button>

@@ -7,6 +7,8 @@ import {
   ChevronRight,
   Kanban,
   Layers,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   X,
 } from 'lucide-react';
@@ -96,6 +98,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
   onCloseMobile,
 }) => {
   const [batchSelectorOpen, setBatchSelectorOpen] = useState(true);
+  const [desktopCollapsed, setDesktopCollapsed] = useState(false);
 
   const selectAndClose = (fn: () => void) => {
     fn();
@@ -146,28 +149,56 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
     };
   }, [cutSearchQuery, activeBatch.templateId]);
 
-  const renderMenuContent = () => (
-    <div className="flex flex-col gap-2 p-3">
+  const navItemHeaderClass = (isActive: boolean) =>
+    `w-full px-3 py-2 flex items-center justify-between text-left text-[13px] font-medium rounded-lg transition-colors ${
+      isActive
+        ? 'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-400 font-semibold'
+        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
+    }`;
+
+  const subOptionClass = (isSelected: boolean) =>
+    `w-full px-2.5 py-1.5 text-left text-xs rounded-md transition-colors flex items-center justify-between ${
+      isSelected
+        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold shadow-2xs ring-1 ring-slate-200/80 dark:ring-slate-700'
+        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100'
+    }`;
+
+  const renderMenuContent = (isDesktopRail: boolean) => (
+    <div className="saas-card rounded-xl overflow-hidden flex flex-col divide-y divide-slate-200/75 dark:divide-slate-800/85">
       {/* Global Cut Search Bar */}
-      <div className="border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 p-2.5 space-y-2 transition-colors">
-        <label
-          htmlFor="global-cut-search"
-          className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300"
-        >
-          Buscar Corte na Precificação
-        </label>
+      <div className="p-3 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <label
+            htmlFor={isDesktopRail ? 'global-cut-search-desktop' : 'global-cut-search-mobile'}
+            className="text-[11px] font-semibold text-slate-500 dark:text-slate-400"
+          >
+            Busca de Cortes
+          </label>
+          {isDesktopRail && (
+            <button
+              type="button"
+              onClick={() => setDesktopCollapsed(true)}
+              aria-label="Recolher menu lateral"
+              title="Recolher menu lateral"
+              className="p-1 text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
+            >
+              <PanelLeftClose className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
         <div className="relative">
           <Search
             className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2"
             aria-hidden="true"
           />
           <input
-            id="global-cut-search"
+            id={isDesktopRail ? 'global-cut-search-desktop' : 'global-cut-search-mobile'}
             type="text"
             value={cutSearchQuery}
             onChange={(e) => onChangeCutSearchQuery(e.target.value)}
             placeholder="Ex: picanha, acém, lombo..."
-            className="w-full h-9 pl-8 pr-7 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400"
+            className="w-full h-9 pl-8 pr-7 text-xs bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700/80 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400 transition-colors"
           />
           {cutSearchQuery && (
             <button
@@ -182,7 +213,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
         </div>
 
         {cutSearchQuery.trim().length > 0 && (
-          <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800 space-y-2 max-h-60 overflow-y-auto">
+          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 max-h-60 overflow-y-auto">
             {searchResults.activeMatches.length > 0 && (
               <div className="space-y-1">
                 <div className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 px-1">
@@ -193,7 +224,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                     key={`active-${m.cutId}`}
                     type="button"
                     onClick={() => selectAndClose(() => onJumpToCutInActiveBatch(m.cutName))}
-                    className="w-full px-2.5 py-1.5 text-left text-xs rounded-lg bg-red-50/70 dark:bg-red-950/50 hover:bg-red-100/80 dark:hover:bg-red-900/60 text-slate-900 dark:text-slate-100 flex items-center justify-between gap-2 transition-colors"
+                    className="w-full px-2.5 py-1.5 text-left text-xs rounded-md bg-red-50/75 dark:bg-red-950/45 hover:bg-red-100/80 dark:hover:bg-red-900/55 text-slate-900 dark:text-slate-100 flex items-center justify-between gap-2 transition-colors"
                   >
                     <span className="font-medium truncate">{m.cutName}</span>
                     <span className="font-mono text-[11px] text-red-700 dark:text-red-400 shrink-0">
@@ -216,7 +247,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                     onClick={() =>
                       selectAndClose(() => onJumpToCutInTemplate(m.templateId, m.cutName))
                     }
-                    className="w-full px-2.5 py-1.5 text-left text-xs rounded-lg bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 transition-colors"
+                    className="w-full px-2.5 py-1.5 text-left text-xs rounded-md bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 transition-colors"
                   >
                     <div className="font-medium truncate">{m.cutName}</div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
@@ -237,290 +268,234 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
         )}
       </div>
 
-      {/* Section 1: Visão Geral (Dashboard) */}
-      <div className="border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 overflow-hidden transition-colors">
-        <button
-          type="button"
-          onClick={() => {
-            onSelectTab('dashboard');
-          }}
-          className={`w-full px-3.5 py-2.5 flex items-center justify-between text-left text-sm font-semibold transition-colors ${
-            activeTab === 'dashboard'
-              ? 'bg-red-700 text-white'
-              : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
-          }`}
-        >
-          <span className="inline-flex items-center gap-2.5">
-            <BarChart3 className="w-4 h-4 shrink-0" aria-hidden="true" />
-            Visão Geral
-          </span>
-          {activeTab === 'dashboard' ? (
-            <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
-          ) : (
-            <ChevronRight className="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true" />
-          )}
-        </button>
+      {/* Group 1: Main Workspace Navigation */}
+      <nav aria-label="Módulos principais" className="p-2.5 space-y-1">
+        <div className="px-2 pb-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+          Navegação
+        </div>
 
-        {activeTab === 'dashboard' && (
-          <div className="p-2 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 space-y-1">
-            {DASHBOARD_OPTIONS.map((opt) => {
-              const isSelected = dashboardSection === opt.id;
-              return (
+        {/* Section 1: Visão Geral (Dashboard) */}
+        <div>
+          <button
+            type="button"
+            onClick={() => onSelectTab('dashboard')}
+            className={navItemHeaderClass(activeTab === 'dashboard')}
+          >
+            <span className="inline-flex items-center gap-2.5">
+              <BarChart3 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              Visão Geral
+            </span>
+            {activeTab === 'dashboard' ? (
+              <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" aria-hidden="true" />
+            )}
+          </button>
+
+          {activeTab === 'dashboard' && (
+            <div className="mt-1 ml-3 pl-2.5 border-l border-slate-200 dark:border-slate-800 space-y-0.5 py-0.5">
+              {DASHBOARD_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
                   onClick={() => selectAndClose(() => onSelectDashboardSection(opt.id))}
-                  className={`w-full px-3 py-2 text-left text-xs font-medium rounded-lg transition-colors ${
-                    isSelected
-                      ? 'bg-white dark:bg-slate-800 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/40 shadow-2xs font-semibold'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
-                  }`}
+                  className={subOptionClass(dashboardSection === opt.id)}
                 >
-                  {opt.label}
+                  <span>{opt.label}</span>
                 </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Section 2: Etapas da Precificação (5 stage buttons) */}
-      <div className="border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 overflow-hidden transition-colors">
-        <button
-          type="button"
-          onClick={() => {
-            onSelectTab('stages');
-          }}
-          className={`w-full px-3.5 py-2.5 flex items-center justify-between text-left text-sm font-semibold transition-colors ${
-            activeTab === 'stages'
-              ? 'bg-red-700 text-white'
-              : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
-          }`}
-        >
-          <span className="inline-flex items-center gap-2.5">
-            <Calculator className="w-4 h-4 shrink-0" aria-hidden="true" />
-            Etapas da Precificação
-          </span>
-          {activeTab === 'stages' ? (
-            <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
-          ) : (
-            <ChevronRight className="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true" />
+              ))}
+            </div>
           )}
-        </button>
+        </div>
 
-        {activeTab === 'stages' && (
-          <div className="p-2 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 space-y-1">
-            {STAGE_OPTIONS.map((stage) => {
-              const isSelected = activeStage === stage.id;
-              return (
+        {/* Section 2: Etapas da Precificação */}
+        <div>
+          <button
+            type="button"
+            onClick={() => onSelectTab('stages')}
+            className={navItemHeaderClass(activeTab === 'stages')}
+          >
+            <span className="inline-flex items-center gap-2.5">
+              <Calculator className="w-4 h-4 shrink-0" aria-hidden="true" />
+              Etapas da Precificação
+            </span>
+            {activeTab === 'stages' ? (
+              <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" aria-hidden="true" />
+            )}
+          </button>
+
+          {activeTab === 'stages' && (
+            <div className="mt-1 ml-3 pl-2.5 border-l border-slate-200 dark:border-slate-800 space-y-0.5 py-0.5">
+              {STAGE_OPTIONS.map((stage) => (
                 <button
                   key={stage.id}
                   type="button"
                   onClick={() => selectAndClose(() => onSelectStage(stage.id))}
-                  className={`w-full px-3 py-2 text-left text-xs font-medium rounded-lg transition-colors ${
-                    isSelected
-                      ? 'bg-white dark:bg-slate-800 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/40 shadow-2xs font-semibold'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
-                  }`}
+                  className={subOptionClass(activeStage === stage.id)}
                 >
-                  {stage.label}
+                  <span>{stage.label}</span>
                 </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Section 3: Quadro Kanban */}
-      <div className="border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 overflow-hidden transition-colors">
-        <button
-          type="button"
-          onClick={() => {
-            onSelectTab('kanban');
-          }}
-          className={`w-full px-3.5 py-2.5 flex items-center justify-between text-left text-sm font-semibold transition-colors ${
-            activeTab === 'kanban'
-              ? 'bg-red-700 text-white'
-              : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
-          }`}
-        >
-          <span className="inline-flex items-center gap-2.5">
-            <Kanban className="w-4 h-4 shrink-0" aria-hidden="true" />
-            Quadro Kanban
-          </span>
-          {activeTab === 'kanban' ? (
-            <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
-          ) : (
-            <ChevronRight className="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true" />
+              ))}
+            </div>
           )}
-        </button>
+        </div>
 
-        {activeTab === 'kanban' && (
-          <div className="p-2 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 space-y-1">
-            <button
-              type="button"
-              onClick={() => selectAndClose(() => onSelectKanbanProteinFilter('all'))}
-              className={`w-full px-3 py-2 text-left text-xs font-medium rounded-lg transition-colors flex items-center justify-between ${
-                kanbanProteinFilter === 'all'
-                  ? 'bg-white dark:bg-slate-800 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/40 shadow-2xs font-semibold'
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <span>Todos os Lotes</span>
-              <span className="font-mono text-slate-500 dark:text-slate-400">{batches.length}</span>
-            </button>
-            {([ProteinType.BOVINO, ProteinType.SUINO, ProteinType.FRANGO] as ProteinType[]).map(
-              (prot) => {
-                const count = batches.filter((b) => b.protein === prot).length;
-                const isSelected = kanbanProteinFilter === prot;
-                return (
-                  <button
-                    key={prot}
-                    type="button"
-                    onClick={() => selectAndClose(() => onSelectKanbanProteinFilter(prot))}
-                    className={`w-full px-3 py-2 text-left text-xs font-medium rounded-lg transition-colors flex items-center justify-between ${
-                      isSelected
-                        ? 'bg-white dark:bg-slate-800 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/40 shadow-2xs font-semibold'
-                        : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    <span>{PROTEIN_LABELS[prot]}</span>
-                    <span className="font-mono text-slate-500 dark:text-slate-400">{count}</span>
-                  </button>
-                );
-              }
+        {/* Section 3: Quadro Kanban */}
+        <div>
+          <button
+            type="button"
+            onClick={() => onSelectTab('kanban')}
+            className={navItemHeaderClass(activeTab === 'kanban')}
+          >
+            <span className="inline-flex items-center gap-2.5">
+              <Kanban className="w-4 h-4 shrink-0" aria-hidden="true" />
+              Quadro Kanban
+            </span>
+            {activeTab === 'kanban' ? (
+              <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" aria-hidden="true" />
             )}
-          </div>
-        )}
-      </div>
+          </button>
 
-      {/* Section 4: Tabela de Mercado */}
-      <div className="border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 overflow-hidden transition-colors">
-        <button
-          type="button"
-          onClick={() => {
-            onSelectTab('market');
-          }}
-          className={`w-full px-3.5 py-2.5 flex items-center justify-between text-left text-sm font-semibold transition-colors ${
-            activeTab === 'market'
-              ? 'bg-red-700 text-white'
-              : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
-          }`}
-        >
-          <span className="inline-flex items-center gap-2.5">
-            <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
-            Tabela de Mercado
-          </span>
-          {activeTab === 'market' ? (
-            <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
-          ) : (
-            <ChevronRight className="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true" />
-          )}
-        </button>
-
-        {activeTab === 'market' && (
-          <div className="p-2 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 space-y-2">
-            <div className="space-y-1">
-              <div className="px-2 pt-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Por Proteína
-              </div>
+          {activeTab === 'kanban' && (
+            <div className="mt-1 ml-3 pl-2.5 border-l border-slate-200 dark:border-slate-800 space-y-0.5 py-0.5">
               <button
                 type="button"
-                onClick={() => selectAndClose(() => onSelectMarketProteinFilter('all'))}
-                className={`w-full px-3 py-1.5 text-left text-xs font-medium rounded-lg transition-colors ${
-                  marketProteinFilter === 'all'
-                    ? 'bg-white dark:bg-slate-800 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/40 shadow-2xs font-semibold'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800/70'
-                }`}
+                onClick={() => selectAndClose(() => onSelectKanbanProteinFilter('all'))}
+                className={subOptionClass(kanbanProteinFilter === 'all')}
               >
-                Todas as Proteínas
+                <span>Todos os Lotes</span>
+                <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
+                  {batches.length}
+                </span>
               </button>
               {([ProteinType.BOVINO, ProteinType.SUINO, ProteinType.FRANGO] as ProteinType[]).map(
-                (prot) => (
-                  <button
-                    key={prot}
-                    type="button"
-                    onClick={() => selectAndClose(() => onSelectMarketProteinFilter(prot))}
-                    className={`w-full px-3 py-1.5 text-left text-xs font-medium rounded-lg transition-colors ${
-                      marketProteinFilter === prot
-                        ? 'bg-white dark:bg-slate-800 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/40 shadow-2xs font-semibold'
-                        : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800/70'
-                    }`}
-                  >
-                    {PROTEIN_LABELS[prot]}
-                  </button>
-                )
+                (prot) => {
+                  const count = batches.filter((b) => b.protein === prot).length;
+                  return (
+                    <button
+                      key={prot}
+                      type="button"
+                      onClick={() => selectAndClose(() => onSelectKanbanProteinFilter(prot))}
+                      className={subOptionClass(kanbanProteinFilter === prot)}
+                    >
+                      <span>{PROTEIN_LABELS[prot]}</span>
+                      <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
+                        {count}
+                      </span>
+                    </button>
+                  );
+                }
               )}
             </div>
+          )}
+        </div>
 
-            <div className="space-y-1 pt-2 border-t border-slate-200 dark:border-slate-800">
-              <div className="px-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Por Modalidade
+        {/* Section 4: Tabela de Mercado */}
+        <div>
+          <button
+            type="button"
+            onClick={() => onSelectTab('market')}
+            className={navItemHeaderClass(activeTab === 'market')}
+          >
+            <span className="inline-flex items-center gap-2.5">
+              <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
+              Tabela de Mercado
+            </span>
+            {activeTab === 'market' ? (
+              <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" aria-hidden="true" />
+            )}
+          </button>
+
+          {activeTab === 'market' && (
+            <div className="mt-1 ml-3 pl-2.5 border-l border-slate-200 dark:border-slate-800 space-y-2 py-1">
+              <div className="space-y-0.5">
+                <div className="px-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                  Por Proteína
+                </div>
+                <button
+                  type="button"
+                  onClick={() => selectAndClose(() => onSelectMarketProteinFilter('all'))}
+                  className={subOptionClass(marketProteinFilter === 'all')}
+                >
+                  <span>Todas as Proteínas</span>
+                </button>
+                {([ProteinType.BOVINO, ProteinType.SUINO, ProteinType.FRANGO] as ProteinType[]).map(
+                  (prot) => (
+                    <button
+                      key={prot}
+                      type="button"
+                      onClick={() => selectAndClose(() => onSelectMarketProteinFilter(prot))}
+                      className={subOptionClass(marketProteinFilter === prot)}
+                    >
+                      <span>{PROTEIN_LABELS[prot]}</span>
+                    </button>
+                  )
+                )}
               </div>
-              <button
-                type="button"
-                onClick={() => selectAndClose(() => onSelectMarketModeFilter('all'))}
-                className={`w-full px-3 py-1.5 text-left text-xs font-medium rounded-lg transition-colors ${
-                  marketModeFilter === 'all'
-                    ? 'bg-white dark:bg-slate-800 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/40 shadow-2xs font-semibold'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800/70'
-                }`}
-              >
-                Desossa + Caixaria
-              </button>
-              <button
-                type="button"
-                onClick={() => selectAndClose(() => onSelectMarketModeFilter(PurchaseMode.DESOSSA))}
-                className={`w-full px-3 py-1.5 text-left text-xs font-medium rounded-lg transition-colors ${
-                  marketModeFilter === PurchaseMode.DESOSSA
-                    ? 'bg-white dark:bg-slate-800 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/40 shadow-2xs font-semibold'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800/70'
-                }`}
-              >
-                Somente Desossa
-              </button>
-              <button
-                type="button"
-                onClick={() => selectAndClose(() => onSelectMarketModeFilter(PurchaseMode.CAIXARIA))}
-                className={`w-full px-3 py-1.5 text-left text-xs font-medium rounded-lg transition-colors ${
-                  marketModeFilter === PurchaseMode.CAIXARIA
-                    ? 'bg-white dark:bg-slate-800 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/40 shadow-2xs font-semibold'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800/70'
-                }`}
-              >
-                Somente Caixaria (Vácuo)
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
 
-      {/* Section 5: Proteína, Modalidade & Lote Ativo Selector */}
-      <div className="border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 overflow-hidden transition-colors">
+              <div className="space-y-0.5 pt-1.5 border-t border-slate-200/70 dark:border-slate-800">
+                <div className="px-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                  Por Modalidade
+                </div>
+                <button
+                  type="button"
+                  onClick={() => selectAndClose(() => onSelectMarketModeFilter('all'))}
+                  className={subOptionClass(marketModeFilter === 'all')}
+                >
+                  <span>Desossa + Caixaria</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectAndClose(() => onSelectMarketModeFilter(PurchaseMode.DESOSSA))}
+                  className={subOptionClass(marketModeFilter === PurchaseMode.DESOSSA)}
+                >
+                  <span>Somente Desossa</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectAndClose(() => onSelectMarketModeFilter(PurchaseMode.CAIXARIA))}
+                  className={subOptionClass(marketModeFilter === PurchaseMode.CAIXARIA)}
+                >
+                  <span>Somente Caixaria (Vácuo)</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </nav>
+
+      {/* Group 2: Proteína, Modalidade & Lote Ativo */}
+      <div className="p-2.5">
         <button
           type="button"
           onClick={() => setBatchSelectorOpen((v) => !v)}
-          className="w-full px-3.5 py-2.5 flex items-center justify-between text-left text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+          className="w-full px-2.5 py-2 flex items-center justify-between text-left text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 rounded-lg transition-colors"
         >
           <span className="inline-flex items-center gap-2.5">
-            <Layers className="w-4 h-4 shrink-0 text-slate-600 dark:text-slate-400" aria-hidden="true" />
+            <Layers className="w-4 h-4 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
             Tipo de Carne &amp; Lote
           </span>
           {batchSelectorOpen ? (
-            <ChevronDown className="w-4 h-4 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+            <ChevronDown className="w-3.5 h-3.5 shrink-0 text-slate-400" aria-hidden="true" />
           ) : (
-            <ChevronRight className="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true" />
+            <ChevronRight className="w-3.5 h-3.5 shrink-0 text-slate-400" aria-hidden="true" />
           )}
         </button>
 
         {batchSelectorOpen && (
-          <div className="p-2.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 space-y-3">
-            {/* Protein Buttons */}
+          <div className="mt-2 px-1 space-y-3">
+            {/* Protein Segmented Control */}
             <div className="space-y-1">
-              <div className="px-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Proteína do Cálculo
               </div>
-              <div className="grid grid-cols-3 gap-1">
+              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-slate-950 rounded-lg">
                 {([ProteinType.BOVINO, ProteinType.SUINO, ProteinType.FRANGO] as ProteinType[]).map(
                   (prot) => {
                     const isSelected = activeBatch.protein === prot;
@@ -529,10 +504,10 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                         key={prot}
                         type="button"
                         onClick={() => onChangeProtein(prot)}
-                        className={`py-1.5 px-2 text-xs font-medium rounded-lg border transition-colors ${
+                        className={`py-1.5 px-1.5 text-xs font-medium rounded-md transition-all ${
                           isSelected
-                            ? 'bg-slate-900 dark:bg-red-700 text-white border-slate-900 dark:border-red-700'
-                            : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-2xs font-semibold'
+                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                         }`}
                       >
                         {PROTEIN_LABELS[prot]}
@@ -545,17 +520,17 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
 
             {/* Mode Buttons */}
             <div className="space-y-1">
-              <div className="px-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Modalidade de Entrada
               </div>
-              <div className="grid grid-cols-1 gap-1">
+              <div className="grid grid-cols-1 gap-1 p-1 bg-slate-100 dark:bg-slate-950 rounded-lg">
                 <button
                   type="button"
                   onClick={() => onChangeMode(PurchaseMode.DESOSSA)}
-                  className={`py-1.5 px-2.5 text-left text-xs font-medium rounded-lg border transition-colors ${
+                  className={`py-1.5 px-2.5 text-left text-xs font-medium rounded-md transition-all ${
                     activeBatch.mode === PurchaseMode.DESOSSA
-                      ? 'bg-slate-900 dark:bg-red-700 text-white border-slate-900 dark:border-red-700'
-                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-2xs font-semibold'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
                   Desossa (Carcaça / Quarto)
@@ -563,10 +538,10 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                 <button
                   type="button"
                   onClick={() => onChangeMode(PurchaseMode.CAIXARIA)}
-                  className={`py-1.5 px-2.5 text-left text-xs font-medium rounded-lg border transition-colors ${
+                  className={`py-1.5 px-2.5 text-left text-xs font-medium rounded-md transition-all ${
                     activeBatch.mode === PurchaseMode.CAIXARIA
-                      ? 'bg-slate-900 dark:bg-red-700 text-white border-slate-900 dark:border-red-700'
-                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-2xs font-semibold'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
                   Caixaria (Embalada a Vácuo)
@@ -574,9 +549,9 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
               </div>
             </div>
 
-            {/* Saved Batches quick switch */}
-            <div className="space-y-1 pt-2 border-t border-slate-200 dark:border-slate-800">
-              <div className="px-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            {/* Saved Batches Quick Switch */}
+            <div className="space-y-1 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Lote Selecionado ({batches.length})
               </div>
               <div className="space-y-1 max-h-44 overflow-y-auto pr-0.5">
@@ -587,10 +562,10 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                       key={b.id}
                       type="button"
                       onClick={() => selectAndClose(() => onSelectBatch(b.id))}
-                      className={`w-full px-2.5 py-1.5 text-left rounded-lg border text-xs transition-colors ${
+                      className={`w-full px-2.5 py-1.5 text-left rounded-lg text-xs transition-colors ${
                         isCurrent
-                          ? 'bg-white dark:bg-slate-800 border-red-300 dark:border-red-500/50 text-red-700 dark:text-red-400 font-semibold'
-                          : 'bg-white/60 dark:bg-slate-900/60 border-transparent text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:border-slate-200 dark:hover:border-slate-700'
+                          ? 'bg-red-50/80 dark:bg-red-950/45 ring-1 ring-red-200 dark:ring-red-500/40 text-red-700 dark:text-red-400 font-semibold'
+                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/70'
                       }`}
                     >
                       <div className="truncate">{b.title}</div>
@@ -610,13 +585,56 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
 
   return (
     <>
-      {/* Desktop Sticky Left Sidebar */}
+      {/* Desktop Sticky Left Sidebar (Expanded or Collapsed Rail) */}
       <aside
         aria-label="Menu lateral de navegação e opções"
-        className="hidden lg:block w-[280px] shrink-0"
+        className={`hidden lg:block shrink-0 transition-all duration-200 ${
+          desktopCollapsed ? 'w-14' : 'w-[276px]'
+        }`}
       >
-        <div className="sticky top-20 max-h-[calc(100vh-5.5rem)] overflow-y-auto">
-          {renderMenuContent()}
+        <div className="sticky top-[4.5rem] max-h-[calc(100vh-5.5rem)] overflow-y-auto">
+          {desktopCollapsed ? (
+            <div className="saas-card rounded-xl p-2 flex flex-col items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setDesktopCollapsed(false)}
+                aria-label="Expandir menu lateral"
+                title="Expandir menu lateral"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <PanelLeftOpen className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <div className="w-6 h-px bg-slate-200 dark:bg-slate-800 my-0.5" />
+              {(
+                [
+                  { id: 'dashboard', label: 'Visão Geral', Icon: BarChart3 },
+                  { id: 'stages', label: 'Etapas da Precificação', Icon: Calculator },
+                  { id: 'kanban', label: 'Quadro Kanban', Icon: Kanban },
+                  { id: 'market', label: 'Tabela de Mercado', Icon: BookOpen },
+                ] as const
+              ).map(({ id, label, Icon }) => {
+                const isActive = activeTab === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => onSelectTab(id)}
+                    aria-label={label}
+                    title={label}
+                    className={`w-9 h-9 inline-flex items-center justify-center rounded-lg transition-colors ${
+                      isActive
+                        ? 'bg-red-50 dark:bg-red-950/55 text-red-700 dark:text-red-400'
+                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            renderMenuContent(true)
+          )}
         </div>
       </aside>
 
@@ -624,24 +642,24 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-40 flex">
           <div
-            className="fixed inset-0 bg-slate-900/40 dark:bg-black/70"
+            className="fixed inset-0 bg-slate-900/45 dark:bg-black/75 backdrop-blur-xs"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-50 w-72 max-w-[85vw] bg-slate-50 dark:bg-slate-950 h-full overflow-y-auto border-r border-slate-200 dark:border-slate-800 shadow-xl">
-            <div className="px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <aside className="relative z-50 w-76 max-w-[86vw] bg-slate-50 dark:bg-slate-950 h-full overflow-y-auto border-r border-slate-200 dark:border-slate-800 shadow-2xl p-3 space-y-3">
+            <div className="px-2 py-1.5 flex items-center justify-between">
+              <span className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                 Menu de Navegação
               </span>
               <button
                 type="button"
                 onClick={onCloseMobile}
-                className="text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white px-2 py-1"
+                className="h-8 px-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-lg transition-colors"
               >
                 Fechar
               </button>
             </div>
-            {renderMenuContent()}
+            {renderMenuContent(false)}
           </aside>
         </div>
       )}

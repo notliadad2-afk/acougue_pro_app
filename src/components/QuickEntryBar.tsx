@@ -48,35 +48,42 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
   return (
     <section
       aria-label="Dados editáveis do lote ativo"
-      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 transition-colors"
+      className="saas-card rounded-xl overflow-hidden"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-slate-800">
+      {/* Header Row */}
+      <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span className="font-medium text-slate-800 dark:text-slate-200">
               {PROTEIN_LABELS[activeBatch.protein]}
             </span>
-            <span aria-hidden="true">·</span>
+            <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
+              ·
+            </span>
             <span>{MODE_LABELS[activeBatch.mode]}</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono text-slate-700 dark:text-slate-300">{activeBatch.code}</span>
+            <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
+              ·
+            </span>
+            <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
+              {activeBatch.code}
+            </span>
           </div>
-          <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
+          <h1 className="font-display text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-50 mt-0.5">
             Parâmetros de Entrada e Custos da Loja
           </h1>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
             <span className="typing-caret" aria-hidden="true" />
-            <span>Campos com contorno vermelho e cursor são editáveis</span>
+            <span>Campos com cursor são editáveis</span>
           </div>
 
           {hasCustomOverrides && (
             <button
               type="button"
               onClick={onResetOverrides}
-              className="px-2.5 py-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+              className="h-8 px-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               Restaurar Padrão
@@ -86,7 +93,7 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
       </div>
 
       {/* Editable Inputs Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-3.5 pt-4 items-end">
+      <div className="px-5 py-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-3.5 items-end">
         <div className="xl:col-span-4">
           <label
             htmlFor="quick-template-select"
@@ -98,7 +105,7 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
             id="quick-template-select"
             value={activeBatch.templateId}
             onChange={(e) => handleTemplateChange(e.target.value)}
-            className="w-full h-10 px-3 text-sm bg-white dark:bg-slate-950 border-2 border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400"
+            className="w-full h-9 px-3 text-[13px] bg-white dark:bg-slate-950/90 border border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 shadow-2xs focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400 transition-colors"
           >
             {filteredTemplates.map((t) => (
               <option key={t.id} value={t.id}>
@@ -210,34 +217,42 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
       </div>
 
       {/* Live Automatic Result Strip */}
-      <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-        <div>
-          <span className="text-slate-500 dark:text-slate-400">Investimento Total</span>
-          <div className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
+      <div className="bg-slate-50/75 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/70 dark:divide-slate-800/80 text-xs">
+        <div className="px-5 py-3">
+          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Investimento Total
+          </span>
+          <div className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 mt-0.5 tabular-nums">
             {formatBRL(summary.totalInvestment)}
           </div>
         </div>
-        <div>
-          <span className="text-slate-500 dark:text-slate-400">Peso Restante Aproveitável</span>
-          <div className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
+        <div className="px-5 py-3">
+          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Peso Restante Aproveitável
+          </span>
+          <div className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 mt-0.5 tabular-nums">
             {formatKg(summary.remainingWeightKg)}{' '}
             <span className="text-amber-700 dark:text-amber-400 font-normal">
               (-{formatPct(summary.totalLossPercent)})
             </span>
           </div>
         </div>
-        <div>
-          <span className="text-slate-500 dark:text-slate-400">Custo Real Pós-Perda</span>
-          <div className="font-mono text-sm font-semibold text-red-700 dark:text-red-400 mt-0.5">
+        <div className="px-5 py-3">
+          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Custo Real Pós-Perda
+          </span>
+          <div className="font-mono text-sm font-semibold text-red-700 dark:text-red-400 mt-0.5 tabular-nums">
             {formatBRL(summary.averageRealCostPerKg)}/kg{' '}
             <span className="text-slate-500 dark:text-slate-400 font-normal">
               (+{formatPct(summary.costIncreasePercentDueToLoss)})
             </span>
           </div>
         </div>
-        <div>
-          <span className="text-slate-500 dark:text-slate-400">Lucro Líquido Projetado</span>
-          <div className="font-mono text-sm font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
+        <div className="px-5 py-3">
+          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Lucro Líquido Projetado
+          </span>
+          <div className="font-mono text-sm font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5 tabular-nums">
             {formatBRL(summary.totalProjectedNetProfit)}{' '}
             <span className="text-slate-500 dark:text-slate-400 font-normal">
               ({formatPct(summary.averageNetMarginPercent)})

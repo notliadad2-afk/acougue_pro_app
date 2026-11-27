@@ -33,19 +33,19 @@ export const MarketReferenceView: React.FC<MarketReferenceViewProps> = ({
   });
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4 transition-colors">
+    <div className="space-y-5">
+      <div className="saas-card rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="max-w-2xl">
-          <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          <h1 className="font-display text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
             Base Técnica de Rendimento, Perdas, Markup e Margem de Mercado
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Exibindo:{' '}
-            <strong className="text-slate-800 dark:text-slate-200">
+            <strong className="font-medium text-slate-800 dark:text-slate-200">
               {proteinFilter === 'all' ? 'Todas as Proteínas' : PROTEIN_LABELS[proteinFilter]}
             </strong>{' '}
             ·{' '}
-            <strong className="text-slate-800 dark:text-slate-200">
+            <strong className="font-medium text-slate-800 dark:text-slate-200">
               {modeFilter === 'all' ? 'Desossa + Caixaria' : MODE_LABELS[modeFilter]}
             </strong>{' '}
             ({filteredTemplates.length} tabelas)
@@ -54,7 +54,7 @@ export const MarketReferenceView: React.FC<MarketReferenceViewProps> = ({
 
         <div className="relative">
           <Search
-            className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"
+            className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"
             aria-hidden="true"
           />
           <input
@@ -62,13 +62,13 @@ export const MarketReferenceView: React.FC<MarketReferenceViewProps> = ({
             placeholder="Buscar corte ou peça..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="h-9 pl-9 pr-3 text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 w-60 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400"
+            className="h-9 pl-8.5 pr-3 text-xs bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700/80 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 w-60 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400 transition-colors"
           />
         </div>
       </div>
 
       {filteredTemplates.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center">
+        <div className="saas-card rounded-xl p-10 text-center">
           <p className="text-sm text-slate-600 dark:text-slate-300">
             Nenhum modelo encontrado para os filtros selecionados no menu esquerdo.
           </p>
@@ -80,26 +80,26 @@ export const MarketReferenceView: React.FC<MarketReferenceViewProps> = ({
             return (
               <div
                 key={template.id}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4 transition-colors"
+                className="saas-card rounded-xl overflow-hidden"
               >
-                <div className="flex flex-wrap items-start justify-between gap-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="px-6 py-4 flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800/80">
                   <div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">
                       {PROTEIN_LABELS[template.protein]} · {MODE_LABELS[template.mode]} · Preço ref.{' '}
-                      <span className="font-mono text-slate-700 dark:text-slate-200">
+                      <span className="font-mono text-slate-700 dark:text-slate-200 tabular-nums">
                         {formatBRL(template.defaultPricePerKg)}/kg
                       </span>
                     </div>
-                    <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
+                    <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
                       {template.name}
                     </h2>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                       {template.sourceSummary}
                     </p>
                   </div>
 
                   <div className="flex items-center gap-4 shrink-0">
-                    <div className="text-right text-xs font-mono">
+                    <div className="text-right text-xs font-mono tabular-nums">
                       <div className="text-emerald-700 dark:text-emerald-400 font-semibold">
                         Rendimento: {formatPct(template.totalYieldPercent)}
                       </div>
@@ -111,7 +111,7 @@ export const MarketReferenceView: React.FC<MarketReferenceViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onSimulateTemplate(template.id)}
-                      className="px-3.5 py-2 text-xs font-medium text-white bg-red-700 rounded-lg hover:bg-red-800 dark:hover:bg-red-600 inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="h-8 px-3 text-xs font-semibold text-white bg-red-700 dark:bg-red-600 rounded-lg hover:bg-red-800 dark:hover:bg-red-500 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
                     >
                       <Play className="w-3.5 h-3.5" aria-hidden="true" />
                       Simular Agora
@@ -122,30 +122,30 @@ export const MarketReferenceView: React.FC<MarketReferenceViewProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 font-medium">
-                        <th className="py-2 pr-4">Corte</th>
-                        <th className="py-2 px-3 text-right">Participação / Rendimento</th>
-                        <th className="py-2 px-3 text-right">Margem Bruta Mercado</th>
-                        <th className="py-2 px-3 text-right">Markup Típico</th>
-                        <th className="py-2 pl-3">Observação Comercial</th>
+                      <tr className="bg-slate-50/80 dark:bg-slate-950/50 border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                        <th className="py-2.5 pl-6 pr-4">Corte</th>
+                        <th className="py-2.5 px-3 text-right">Participação / Rendimento</th>
+                        <th className="py-2.5 px-3 text-right">Margem Bruta Mercado</th>
+                        <th className="py-2.5 px-3 text-right">Markup Típico</th>
+                        <th className="py-2.5 pl-3 pr-6">Observação Comercial</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs">
                       {template.cuts.map((cut) => (
-                        <tr key={cut.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/60">
-                          <td className="py-2 pr-4 font-medium text-slate-900 dark:text-slate-100">
+                        <tr key={cut.id} className="hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors">
+                          <td className="py-2.5 pl-6 pr-4 font-medium text-slate-900 dark:text-slate-100">
                             {cut.name}
                           </td>
-                          <td className="py-2 px-3 text-right font-mono text-slate-800 dark:text-slate-200">
+                          <td className="py-2.5 px-3 text-right font-mono text-slate-800 dark:text-slate-200 tabular-nums">
                             {formatPct(cut.yieldPercent)}
                           </td>
-                          <td className="py-2 px-3 text-right font-mono text-emerald-700 dark:text-emerald-400">
+                          <td className="py-2.5 px-3 text-right font-mono text-emerald-700 dark:text-emerald-400 tabular-nums">
                             {cut.marketGrossMarginRange}
                           </td>
-                          <td className="py-2 px-3 text-right font-mono text-slate-700 dark:text-slate-300">
+                          <td className="py-2.5 px-3 text-right font-mono text-slate-700 dark:text-slate-300 tabular-nums">
                             {cut.marketMarkupBenchmark}
                           </td>
-                          <td className="py-2 pl-3 text-slate-600 dark:text-slate-400">
+                          <td className="py-2.5 pl-3 pr-6 text-slate-500 dark:text-slate-400">
                             {cut.notes}
                           </td>
                         </tr>

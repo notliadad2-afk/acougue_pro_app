@@ -106,56 +106,56 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const showBatches = sectionFilter === 'all' || sectionFilter === 'batches';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* 4-Column KPI Strip */}
       {showKpis && (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 transition-colors">
+          <div className="saas-card rounded-xl p-5">
             <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              01. Investimento de Entrada (Nota)
+              01. Investimento de Entrada
             </div>
-            <div className="mt-2 font-mono text-2xl font-bold text-slate-900 dark:text-slate-100">
+            <div className="mt-2 font-mono text-2xl font-bold text-slate-900 dark:text-slate-50 tracking-tight tabular-nums">
               {formatBRL(summary.totalInvestment)}
             </div>
-            <div className="mt-1.5 text-xs text-slate-600 dark:text-slate-300 font-mono">
+            <div className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
               {formatKg(summary.entryWeightKg)} × {formatBRL(summary.entryPricePerKg)}/kg
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 transition-colors">
+          <div className="saas-card rounded-xl p-5">
             <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
               02. Peso Restante Aproveitável
             </div>
-            <div className="mt-2 font-mono text-2xl font-bold text-slate-900 dark:text-slate-100">
+            <div className="mt-2 font-mono text-2xl font-bold text-slate-900 dark:text-slate-50 tracking-tight tabular-nums">
               {formatKg(summary.remainingWeightKg)}
             </div>
-            <div className="mt-1.5 text-xs text-amber-700 dark:text-amber-400 font-mono">
+            <div className="mt-1.5 text-xs text-amber-700 dark:text-amber-400 font-mono tabular-nums">
               Quebra {formatKg(summary.totalLostWeightKg)} ({formatPct(summary.totalLossPercent)})
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 transition-colors">
+          <div className="saas-card rounded-xl p-5">
             <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
               03. Custo Real &amp; Markup Médio
             </div>
-            <div className="mt-2 font-mono text-2xl font-bold text-red-700 dark:text-red-400">
+            <div className="mt-2 font-mono text-2xl font-bold text-red-700 dark:text-red-400 tracking-tight tabular-nums">
               {formatBRL(summary.averageRealCostPerKg)}
               <span className="text-sm font-normal text-slate-500 dark:text-slate-400">/kg</span>
             </div>
-            <div className="mt-1.5 text-xs text-slate-600 dark:text-slate-300 font-mono">
-              Markup {summary.averageMarkupMultiplier.toFixed(2)}x · Margem Bruta{' '}
+            <div className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+              Markup {summary.averageMarkupMultiplier.toFixed(2)}x · Bruta{' '}
               {formatPct(summary.averageGrossMarginPercent)}
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 transition-colors">
+          <div className="saas-card rounded-xl p-5">
             <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              04. Receita &amp; Lucro Líquido do Lote
+              04. Receita &amp; Lucro Líquido
             </div>
-            <div className="mt-2 font-mono text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+            <div className="mt-2 font-mono text-2xl font-bold text-emerald-700 dark:text-emerald-400 tracking-tight tabular-nums">
               {formatBRL(summary.totalProjectedNetProfit)}
             </div>
-            <div className="mt-1.5 text-xs text-slate-600 dark:text-slate-300 font-mono">
+            <div className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
               Faturamento {formatBRL(summary.totalProjectedRevenue)} · Líq.{' '}
               {formatPct(summary.averageNetMarginPercent)}
             </div>
@@ -175,22 +175,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* Analytical Panels */}
       {(showLosses || showChart) && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
           {showLosses && (
             <div
               className={`${
                 showChart ? 'xl:col-span-5' : 'xl:col-span-12'
-              } bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 flex flex-col justify-between transition-colors`}
+              } saas-card rounded-xl p-5 sm:p-6 flex flex-col justify-between`}
             >
               <div>
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                    <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                       Balanço de Massa e Perdas Pós-Desossa
                     </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       {summary.template.name} · Rendimento real de{' '}
-                      <span className="font-mono font-medium text-slate-800 dark:text-slate-200">
+                      <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
                         {formatPct(summary.totalYieldPercent)}
                       </span>
                     </p>
@@ -198,17 +198,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenStage(2)}
-                    className="text-xs font-medium text-red-700 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 whitespace-nowrap shrink-0"
+                    className="text-xs font-medium text-red-700 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 whitespace-nowrap shrink-0 transition-colors"
                   >
                     Detalhar perdas →
                   </button>
                 </div>
 
                 <div className="mt-5">
-                  <div className="h-5 w-full bg-slate-100 dark:bg-slate-800 rounded-md overflow-hidden flex">
+                  <div className="h-3.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex gap-0.5 p-0.5">
                     <div
                       style={{ width: `${yieldBarPct}%` }}
-                      className="bg-emerald-600 h-full transition-all"
+                      className="bg-emerald-600 dark:bg-emerald-500 h-full rounded-l-full transition-all"
                       title={`Carne vendável: ${formatPct(summary.totalYieldPercent)}`}
                     />
                     {boneBarPct > 0 && (
@@ -228,54 +228,54 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     {evapBarPct > 0 && (
                       <div
                         style={{ width: `${evapBarPct}%` }}
-                        className="bg-rose-500 h-full transition-all"
+                        className="bg-rose-500 h-full rounded-r-full transition-all"
                         title={`Exsudação/Evaporação: ${formatPct(evapBarPct)}`}
                       />
                     )}
                   </div>
 
-                  <div className="mt-4 space-y-2.5 text-xs">
-                    <div className="flex items-center justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
-                      <span className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                        <span className="w-2.5 h-2.5 rounded-xs bg-emerald-600 inline-block" />
+                  <div className="mt-5 divide-y divide-slate-100 dark:divide-slate-800/80 text-xs">
+                    <div className="flex items-center justify-between py-2.5">
+                      <span className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                        <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-500 inline-block" />
                         Carne Limpa Aproveitável (Vitrine)
                       </span>
-                      <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                      <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                         {formatKg(summary.remainingWeightKg)} (
                         {formatPct(summary.totalYieldPercent)})
                       </span>
                     </div>
 
                     {summary.boneLostKg > 0 && (
-                      <div className="flex items-center justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
-                        <span className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                          <span className="w-2.5 h-2.5 rounded-xs bg-slate-400 dark:bg-slate-500 inline-block" />
+                      <div className="flex items-center justify-between py-2.5">
+                        <span className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                          <span className="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-500 inline-block" />
                           Ossos e Cartilagens (Desossa)
                         </span>
-                        <span className="font-mono text-slate-700 dark:text-slate-300">
+                        <span className="font-mono text-slate-700 dark:text-slate-300 tabular-nums">
                           {formatKg(summary.boneLostKg)} ({formatPct(boneBarPct)})
                         </span>
                       </div>
                     )}
 
                     {summary.fatTrimLostKg > 0 && (
-                      <div className="flex items-center justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
-                        <span className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                          <span className="w-2.5 h-2.5 rounded-xs bg-amber-500 inline-block" />
+                      <div className="flex items-center justify-between py-2.5">
+                        <span className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                          <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
                           Sebo, Gordura Excedente e Refile
                         </span>
-                        <span className="font-mono text-slate-700 dark:text-slate-300">
+                        <span className="font-mono text-slate-700 dark:text-slate-300 tabular-nums">
                           {formatKg(summary.fatTrimLostKg)} ({formatPct(fatBarPct)})
                         </span>
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
-                      <span className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                        <span className="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block" />
+                    <div className="flex items-center justify-between py-2.5">
+                      <span className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                        <span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />
                         Quebra Técnica (Evaporação / Exsudação Vácuo)
                       </span>
-                      <span className="font-mono text-slate-700 dark:text-slate-300">
+                      <span className="font-mono text-slate-700 dark:text-slate-300 tabular-nums">
                         {formatKg(summary.evaporationOrDripLostKg)} ({formatPct(evapBarPct)})
                       </span>
                     </div>
@@ -283,8 +283,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                <strong className="font-medium text-slate-900 dark:text-slate-200">Base Técnica:</strong>{' '}
+              <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                <strong className="font-medium text-slate-800 dark:text-slate-200">Base Técnica:</strong>{' '}
                 {summary.template.sourceSummary}
               </div>
             </div>
@@ -294,23 +294,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div
               className={`${
                 showLosses ? 'xl:col-span-7' : 'xl:col-span-12'
-              } bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 flex flex-col justify-between transition-colors`}
+              } saas-card rounded-xl p-5 sm:p-6 flex flex-col justify-between`}
             >
               <div>
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                    <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                       Formação de Preço por Corte (Custo Real vs. Vitrine)
                     </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Comparativo automático entre o custo alocado pós-perda e o preço final a trabalhar
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => generateBatchPdfReport(summary)}
-                      className="px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="h-8 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
                     >
                       <FileText className="w-3.5 h-3.5 text-red-700 dark:text-red-400" aria-hidden="true" />
                       Baixar PDF
@@ -318,7 +318,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={handleExportSummary}
-                      className="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="h-8 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
                     >
                       <Download className="w-3.5 h-3.5" aria-hidden="true" />
                       Exportar CSV
@@ -326,7 +326,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenStage(5)}
-                      className="px-3 py-1.5 text-xs font-medium text-white bg-red-700 rounded-lg hover:bg-red-800 dark:hover:bg-red-600 inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="h-8 px-3 text-xs font-semibold text-white bg-red-700 dark:bg-red-600 rounded-lg hover:bg-red-800 dark:hover:bg-red-500 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
                     >
                       Tabela Final
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -339,15 +339,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     const costWidth = (cut.allocatedCostPerKg / maxCutPrice) * 100;
                     const priceWidth = (cut.practicedPricePerKg / maxCutPrice) * 100;
                     return (
-                      <div key={cut.cutId} className="space-y-1">
+                      <div key={cut.cutId} className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-medium text-slate-800 dark:text-slate-200 truncate pr-4">
                             {cut.name}{' '}
-                            <span className="font-mono text-slate-400 dark:text-slate-500 font-normal">
+                            <span className="font-mono text-slate-400 dark:text-slate-500 font-normal tabular-nums">
                               · {formatKg(cut.remainingWeightKg)}
                             </span>
                           </span>
-                          <span className="font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap shrink-0">
+                          <span className="font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0 tabular-nums">
                             Custo {formatBRL(cut.allocatedCostPerKg)} →{' '}
                             <strong className="text-slate-900 dark:text-slate-100">
                               {formatBRL(cut.practicedPricePerKg)}/kg
@@ -357,14 +357,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             </span>
                           </span>
                         </div>
-                        <div className="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-sm relative overflow-hidden">
+                        <div className="h-2.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full relative overflow-hidden">
                           <div
                             style={{ width: `${Math.min(100, priceWidth)}%` }}
-                            className="absolute inset-y-0 left-0 bg-red-700/85 dark:bg-red-500/80 rounded-sm"
+                            className="absolute inset-y-0 left-0 bg-red-700/85 dark:bg-red-500/80 rounded-full"
                           />
                           <div
                             style={{ width: `${Math.min(100, costWidth)}%` }}
-                            className="absolute inset-y-0 left-0 bg-slate-800 dark:bg-slate-300 rounded-sm"
+                            className="absolute inset-y-0 left-0 bg-slate-800 dark:bg-slate-300 rounded-full"
                           />
                         </div>
                       </div>
@@ -373,7 +373,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+              <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
                 <div className="flex items-center gap-4">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 bg-slate-800 dark:bg-slate-300 rounded-xs inline-block" />
@@ -387,7 +387,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenStage(1)}
-                  className="font-medium text-slate-800 dark:text-slate-200 hover:text-red-700 dark:hover:text-red-400"
+                  className="font-medium text-slate-700 dark:text-slate-300 hover:text-red-700 dark:hover:text-red-400 transition-colors"
                 >
                   Abrir etapas da precificação →
                 </button>
@@ -399,23 +399,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* Active Kanban Batches Table */}
       {showBatches && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 transition-colors">
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="saas-card rounded-xl overflow-hidden">
+          <div className="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                 Lotes em Operação no Açougue ({batches.length})
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Consolidado:{' '}
-                <span className="font-mono text-slate-700 dark:text-slate-200">
+                <span className="font-mono text-slate-700 dark:text-slate-200 tabular-nums">
                   {formatKg(totalKanbanSellableKg)}
                 </span>{' '}
                 aproveitáveis · Investimento{' '}
-                <span className="font-mono text-slate-700 dark:text-slate-200">
+                <span className="font-mono text-slate-700 dark:text-slate-200 tabular-nums">
                   {formatBRL(totalKanbanInvestment)}
                 </span>{' '}
                 · Lucro líquido estimado{' '}
-                <span className="font-mono text-emerald-700 dark:text-emerald-400 font-medium">
+                <span className="font-mono text-emerald-700 dark:text-emerald-400 font-medium tabular-nums">
                   {formatBRL(totalKanbanNetProfit)}
                 </span>
               </p>
@@ -423,17 +423,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={onOpenKanban}
-              className="text-xs font-medium text-red-700 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 whitespace-nowrap"
+              className="text-xs font-medium text-red-700 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 whitespace-nowrap transition-colors"
             >
               Gerenciar no Quadro Kanban →
             </button>
           </div>
 
-          <div className="overflow-x-auto mt-2">
+          <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 font-medium">
-                  <th className="py-2.5 pr-4">Lote</th>
+                <tr className="bg-slate-50/80 dark:bg-slate-950/50 border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  <th className="py-2.5 pl-6 pr-4">Lote</th>
                   <th className="py-2.5 px-3">Proteína / Tipo</th>
                   <th className="py-2.5 px-3">Etapa Kanban</th>
                   <th className="py-2.5 px-3 text-right">Peso Entrada</th>
@@ -441,10 +441,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <th className="py-2.5 px-3 text-right">Custo Nota</th>
                   <th className="py-2.5 px-3 text-right">Custo Real</th>
                   <th className="py-2.5 px-3 text-right">Lucro Líquido</th>
-                  <th className="py-2.5 pl-3 text-right">Relatório</th>
+                  <th className="py-2.5 pl-3 pr-6 text-right">Relatório</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-[13px]">
                 {allBatchSummaries.map((item) => {
                   const isSelected = item.batch.id === summary.batch.id;
                   return (
@@ -453,15 +453,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       onClick={() => onSelectBatch(item.batch.id)}
                       className={`cursor-pointer transition-colors ${
                         isSelected
-                          ? 'bg-red-50/50 dark:bg-red-950/35'
-                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                          ? 'bg-red-50/55 dark:bg-red-950/30'
+                          : 'hover:bg-slate-50/90 dark:hover:bg-slate-800/50'
                       }`}
                     >
-                      <td className="py-2.5 pr-4">
+                      <td className="py-2.5 pl-6 pr-4">
                         <div className="font-medium text-slate-900 dark:text-slate-100">
                           {item.batch.title}
                         </div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
                           {item.batch.code} · {item.batch.supplier}
                         </div>
                       </td>
@@ -473,22 +473,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         {KANBAN_STAGE_META[item.batch.stage as KanbanStage].step}.{' '}
                         {KANBAN_STAGE_META[item.batch.stage as KanbanStage].title}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-right font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap tabular-nums">
                         {formatKg(item.entryWeightKg)}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-right font-mono font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
                         {formatKg(item.remainingWeightKg)}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-right font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
                         {formatBRL(item.entryPricePerKg)}/kg
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-medium text-red-700 dark:text-red-400 whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-right font-mono font-medium text-red-700 dark:text-red-400 whitespace-nowrap tabular-nums">
                         {formatBRL(item.averageRealCostPerKg)}/kg
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap tabular-nums">
                         {formatBRL(item.totalProjectedNetProfit)}
                       </td>
-                      <td className="py-2.5 pl-3 text-right whitespace-nowrap">
+                      <td className="py-2.5 pl-3 pr-6 text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={(e) => {
@@ -496,7 +496,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             generateBatchPdfReport(item);
                           }}
                           aria-label={`Baixar relatório PDF de ${item.batch.title}`}
-                          className="px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-100 dark:hover:bg-slate-700 inline-flex items-center gap-1"
+                          className="h-7 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md hover:bg-slate-100 dark:hover:bg-slate-700 inline-flex items-center gap-1 transition-colors"
                         >
                           <FileText className="w-3 h-3 text-red-700 dark:text-red-400" aria-hidden="true" />
                           PDF
