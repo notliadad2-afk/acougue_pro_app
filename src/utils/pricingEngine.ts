@@ -29,12 +29,36 @@ export function formatPct(value: number): string {
   }).format(Number.isFinite(value) ? value : 0)}%`;
 }
 
-export function normalizeSearchText(text: string): string {
+export function normalizeSearchText(text: string | null | undefined): string {
+  if (typeof text !== 'string') return '';
   return text
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .trim();
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+export function matchesSearchTokens(
+  haystack: string | ReadonlyArray<string | null | undefined> | null | undefined,
+  query: string | null | undefined
+): boolean {
+  const normalizedQuery = normalizeSearchText(query);
+  if (!normalizedQuery) return true;
+
+  const rawHaystack = Array.isArray(haystack)
+    ? haystack
+        .filter((part): part is string => typeof part === 'string' && part.length > 0)
+        .join(' ')
+    : typeof haystack === 'string'
+      ? haystack
+      : '';
+
+  const normalizedHaystack = normalizeSearchText(rawHaystack);
+  if (!normalizedHaystack) return false;
+
+  const tokens = normalizedQuery.split(' ');
+  return tokens.every((token) => normalizedHaystack.includes(token));
 }
 
 export function calculateBatchPricing(batch: MeatBatch): BatchCalculationSummary {

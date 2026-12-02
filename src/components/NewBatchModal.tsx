@@ -1,37 +1,68 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import {
   DEFAULT_STORE_COST_SETTINGS,
   MEAT_TEMPLATES,
   PROTEIN_LABELS,
 } from '../data/butcherResearchData';
+import { useDialogFocusTrap } from '../hooks/useDialogFocusTrap';
 import {
   KanbanStage,
   MeatBatch,
   ProteinType,
   PurchaseMode,
 } from '../types/butcher';
+import { formatBRL } from '../utils/pricingEngine';
 
 interface NewBatchModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreateBatch: (batch: MeatBatch) => void;
+  fallbackReturnFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 export const NewBatchModal: React.FC<NewBatchModalProps> = ({
   isOpen,
   onClose,
   onCreateBatch,
+  fallbackReturnFocusRef,
 }) => {
+  const modalRef = useRef<HTMLDivElement>(null);
+  const firstProteinBtnRef = useRef<HTMLButtonElement>(null);
+  const initialTemplate = MEAT_TEMPLATES[0];
   const [protein, setProtein] = useState<ProteinType>(ProteinType.BOVINO);
   const [mode, setMode] = useState<PurchaseMode>(PurchaseMode.DESOSSA);
-  const initialTemplate = MEAT_TEMPLATES[0];
   const [templateId, setTemplateId] = useState<string>(initialTemplate.id);
   const [title, setTitle] = useState<string>(initialTemplate.name);
-  const [supplier, setSupplier] = useState<string>('Frigorífico Regional');
-  const [entryWeightKg, setEntryWeightKg] = useState<number>(initialTemplate.defaultWeightKg);
-  const [entryPricePerKg, setEntryPricePerKg] = useState<number>(initialTemplate.defaultPricePerKg);
+  const [supplier, setSupplier] = useState<string>('');
+  const [entryWeightInput, setEntryWeightInput] = useState<string>(
+    String(initialTemplate.defaultWeightKg)
+  );
+  const [entryPriceInput, setEntryPriceInput] = useState<string>(
+    String(initialTemplate.defaultPricePerKg)
+  );
   const [stage, setStage] = useState<KanbanStage>(KanbanStage.ENTRADA);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const defaultTpl = MEAT_TEMPLATES[0];
+    setProtein(ProteinType.BOVINO);
+    setMode(PurchaseMode.DESOSSA);
+    setTemplateId(defaultTpl.id);
+    setTitle(defaultTpl.name);
+    setSupplier('');
+    setEntryWeightInput(String(defaultTpl.defaultWeightKg));
+    setEntryPriceInput(String(defaultTpl.defaultPricePerKg));
+    setStage(KanbanStage.ENTRADA);
+  }, [isOpen]);
+
+  useDialogFocusTrap({
+    isOpen,
+    containerRef: modalRef,
+    initialFocusRef: firstProteinBtnRef,
+    fallbackReturnFocusRef,
+    onClose,
+  });
 
   if (!isOpen) return null;
 
@@ -48,8 +79,8 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
     if (match) {
       setTemplateId(match.id);
       setTitle(match.name);
-      setEntryWeightKg(match.defaultWeightKg);
-      setEntryPricePerKg(match.defaultPricePerKg);
+      setEntryWeightInput(String(match.defaultWeightKg));
+      setEntryPriceInput(String(match.defaultPricePerKg));
     }
   };
 
@@ -58,10 +89,16 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
     const t = MEAT_TEMPLATES.find((item) => item.id === id);
     if (t) {
       setTitle(t.name);
-      setEntryWeightKg(t.defaultWeightKg);
-      setEntryPricePerKg(t.defaultPricePerKg);
+      setEntryWeightInput(String(t.defaultWeightKg));
+      setEntryPriceInput(String(t.defaultPricePerKg));
     }
   };
+
+  const parsedWeightRaw = parseFloat(entryWeightInput.replace(',', '.'));
+  const parsedPriceRaw = parseFloat(entryPriceInput.replace(',', '.'));
+  const previewWeight = Number.isFinite(parsedWeightRaw) && parsedWeightRaw > 0 ? parsedWeightRaw : 0;
+  const previewPrice = Number.isFinite(parsedPriceRaw) && parsedPriceRaw > 0 ? parsedPriceRaw : 0;
+  const previewInvestment = previewWeight * previewPrice;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,8 +115,8 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
       protein,
       mode,
       supplier: supplier.trim() || 'Fornecedor Padrão',
-      entryWeightKg: Math.max(0.5, entryWeightKg),
-      entryPricePerKg: Math.max(0.5, entryPricePerKg),
+      entryWeightKg: Math.max(0.5, previewWeight),
+      entryPricePerKg: Math.max(0.5, previewPrice),
       stage,
       createdAt: `Hoje · ${hh}:${mm}`,
       costSettings: { ...DEFAULT_STORE_COST_SETTINGS },
@@ -91,13 +128,20 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
   };
 
   const fieldInputClass =
-    'w-full h-9 px-3 text-[13px] bg-white dark:bg-slate-950/90 border border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400 transition-colors';
+    'w-full h-9 px-3 text-[13px] bg-white dark:bg-slate-950/90 border border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400 transition-colors';
 
   return (
     <div
+      ref={modalRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="new-batch-modal-title"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs"
     >
       <div
@@ -129,15 +173,24 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+              <span
+                id="modal-protein-label"
+                className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5"
+              >
                 Proteína
-              </label>
-              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-slate-950 rounded-lg">
+              </span>
+              <div
+                role="group"
+                aria-labelledby="modal-protein-label"
+                className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-slate-950 rounded-lg"
+              >
                 {([ProteinType.BOVINO, ProteinType.SUINO, ProteinType.FRANGO] as ProteinType[]).map(
-                  (p) => (
+                  (p, index) => (
                     <button
                       key={p}
+                      ref={index === 0 ? firstProteinBtnRef : undefined}
                       type="button"
+                      aria-pressed={protein === p}
                       onClick={() => handleProteinOrMode(p, mode)}
                       className={`py-1.5 text-xs font-medium rounded-md transition-all ${
                         protein === p
@@ -153,12 +206,20 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+              <span
+                id="modal-mode-label"
+                className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5"
+              >
                 Modalidade
-              </label>
-              <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-950 rounded-lg">
+              </span>
+              <div
+                role="group"
+                aria-labelledby="modal-mode-label"
+                className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-950 rounded-lg"
+              >
                 <button
                   type="button"
+                  aria-pressed={mode === PurchaseMode.DESOSSA}
                   onClick={() => handleProteinOrMode(protein, PurchaseMode.DESOSSA)}
                   className={`py-1.5 text-xs font-medium rounded-md transition-all ${
                     mode === PurchaseMode.DESOSSA
@@ -170,6 +231,7 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
                 </button>
                 <button
                   type="button"
+                  aria-pressed={mode === PurchaseMode.CAIXARIA}
                   onClick={() => handleProteinOrMode(protein, PurchaseMode.CAIXARIA)}
                   className={`py-1.5 text-xs font-medium rounded-md transition-all ${
                     mode === PurchaseMode.CAIXARIA
@@ -232,6 +294,7 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
               <input
                 id="modal-batch-supplier"
                 type="text"
+                placeholder="Ex: Frigorífico Boi Forte"
                 value={supplier}
                 onChange={(e) => setSupplier(e.target.value)}
                 className={fieldInputClass}
@@ -249,12 +312,23 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
               </label>
               <input
                 id="modal-batch-weight"
-                type="number"
+                type="text"
+                inputMode="decimal"
                 required
-                min={0.5}
-                step={0.5}
-                value={entryWeightKg}
-                onChange={(e) => setEntryWeightKg(parseFloat(e.target.value) || 0)}
+                value={entryWeightInput}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (/^\d*([.,]\d*)?$/.test(val)) {
+                    setEntryWeightInput(val);
+                  }
+                }}
+                onBlur={() => {
+                  if (!Number.isFinite(parsedWeightRaw) || parsedWeightRaw < 0.5) {
+                    setEntryWeightInput('0.5');
+                  } else {
+                    setEntryWeightInput(String(parsedWeightRaw));
+                  }
+                }}
                 className={`${fieldInputClass} font-mono tabular-nums`}
               />
             </div>
@@ -268,12 +342,23 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
               </label>
               <input
                 id="modal-batch-price"
-                type="number"
+                type="text"
+                inputMode="decimal"
                 required
-                min={0.5}
-                step={0.1}
-                value={entryPricePerKg}
-                onChange={(e) => setEntryPricePerKg(parseFloat(e.target.value) || 0)}
+                value={entryPriceInput}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (/^\d*([.,]\d*)?$/.test(val)) {
+                    setEntryPriceInput(val);
+                  }
+                }}
+                onBlur={() => {
+                  if (!Number.isFinite(parsedPriceRaw) || parsedPriceRaw < 0.5) {
+                    setEntryPriceInput('0.5');
+                  } else {
+                    setEntryPriceInput(String(parsedPriceRaw));
+                  }
+                }}
                 className={`${fieldInputClass} font-mono tabular-nums`}
               />
             </div>
@@ -296,6 +381,20 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
                 <option value={KanbanStage.PRECIFICACAO}>3. Precificação</option>
                 <option value={KanbanStage.VITRINE}>4. Vitrine</option>
               </select>
+            </div>
+          </div>
+
+          <div className="px-3.5 py-2.5 rounded-lg bg-slate-50/90 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
+            <div>
+              <div className="font-medium text-slate-700 dark:text-slate-300">
+                Prévia do Investimento Bruto
+              </div>
+              <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                {previewWeight.toFixed(1)} kg × {formatBRL(previewPrice)}/kg
+              </div>
+            </div>
+            <div className="font-mono text-sm font-bold text-red-700 dark:text-red-400 tabular-nums">
+              {formatBRL(previewInvestment)}
             </div>
           </div>
 

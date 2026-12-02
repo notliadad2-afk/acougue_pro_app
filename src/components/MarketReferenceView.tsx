@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Play, Search } from 'lucide-react';
+import { Play, Search, X } from 'lucide-react';
 import {
   MEAT_TEMPLATES,
   MODE_LABELS,
   PROTEIN_LABELS,
 } from '../data/butcherResearchData';
 import { ProteinType, PurchaseMode } from '../types/butcher';
-import { formatBRL, formatPct } from '../utils/pricingEngine';
+import { formatBRL, formatPct, matchesSearchTokens } from '../utils/pricingEngine';
 
 interface MarketReferenceViewProps {
   proteinFilter: 'all' | ProteinType;
@@ -21,16 +21,29 @@ export const MarketReferenceView: React.FC<MarketReferenceViewProps> = ({
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
 
-  const filteredTemplates = MEAT_TEMPLATES.filter((t) => {
+  const trimmedSearchTerm = searchTerm.trim();
+  const hasSearchTerm = trimmedSearchTerm.length > 0;
+
+  const filterMatchedTemplates = MEAT_TEMPLATES.filter((t) => {
     const matchesProtein = proteinFilter === 'all' || t.protein === proteinFilter;
     const matchesMode = modeFilter === 'all' || t.mode === modeFilter;
-    const term = searchTerm.trim().toLowerCase();
-    const matchesSearch =
-      !term ||
-      t.name.toLowerCase().includes(term) ||
-      t.cuts.some((c) => c.name.toLowerCase().includes(term));
-    return matchesProtein && matchesMode && matchesSearch;
+    return matchesProtein && matchesMode;
   });
+
+  const filteredTemplates = filterMatchedTemplates.filter((t) =>
+    matchesSearchTokens(
+      [
+        t.name,
+        t.sourceSummary,
+        t.protein,
+        PROTEIN_LABELS[t.protein],
+        t.mode,
+        MODE_LABELS[t.mode],
+        ...t.cuts.map((c) => c.name),
+      ],
+      searchTerm
+    )
+  );
 
   return (
     <div className="space-y-5">
@@ -54,24 +67,75 @@ export const MarketReferenceView: React.FC<MarketReferenceViewProps> = ({
 
         <div className="relative">
           <Search
-            className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"
+            className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
-            type="search"
+            type="text"
+            aria-label="Buscar corte ou peça nas referências de mercado"
             placeholder="Buscar corte ou peça..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="h-9 pl-8.5 pr-3 text-xs bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700/80 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 w-60 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400 transition-colors"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && searchTerm.length > 0) {
+                e.preventDefault();
+                setSearchTerm('');
+              }
+            }}
+            className="h-9 pl-8.5 pr-9 text-xs bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700/80 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 w-60 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400 transition-colors"
           />
+          {searchTerm.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm('')}
+              aria-label="Limpar busca nas referências de mercado"
+              title="Limpar busca"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7 w-7 inline-flex items-center justify-center rounded-md text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
 
       {filteredTemplates.length === 0 ? (
-        <div className="saas-card rounded-xl p-10 text-center">
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            Nenhum modelo encontrado para os filtros selecionados no menu esquerdo.
-          </p>
+        <div className="saas-card rounded-xl p-8 text-center space-y-3">
+          {hasSearchTerm && filterMatchedTemplates.length > 0 ? (
+            <>
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                Nenhum modelo ou corte encontrado para{' '}
+                <strong className="font-semibold text-slate-900 dark:text-slate-100">
+                  "{trimmedSearchTerm}"
+                </strong>
+                {(proteinFilter !== 'all' || modeFilter !== 'all') && (
+                  <> nos filtros atuais</>
+                )}
+                .
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="h-8 px-3.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors"
+              >
+                Limpar pesquisa
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                Nenhum modelo encontrado para os filtros de proteína e modalidade selecionados no menu esquerdo.
+              </p>
+              {hasSearchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="h-8 px-3.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                >
+                  Limpar pesquisa
+                </button>
+              )}
+            </>
+          )}
         </div>
       ) : (
         <div className="space-y-4">
@@ -111,6 +175,7 @@ export const MarketReferenceView: React.FC<MarketReferenceViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onSimulateTemplate(template.id)}
+                      title="Carrega este modelo técnico no lote ativo para simulação"
                       className="h-8 px-3 text-xs font-semibold text-white bg-red-700 dark:bg-red-600 rounded-lg hover:bg-red-800 dark:hover:bg-red-500 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
                     >
                       <Play className="w-3.5 h-3.5" aria-hidden="true" />

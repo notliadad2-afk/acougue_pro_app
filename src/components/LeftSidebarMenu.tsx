@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   BookOpen,
@@ -24,6 +24,7 @@ import {
   ProteinType,
   PurchaseMode,
 } from '../types/butcher';
+import { useDialogFocusTrap } from '../hooks/useDialogFocusTrap';
 import { normalizeSearchText } from '../utils/pricingEngine';
 
 export type DashboardSectionFilter = 'all' | 'kpis' | 'trend' | 'losses' | 'chart' | 'batches';
@@ -53,6 +54,7 @@ interface LeftSidebarMenuProps {
   onJumpToCutInTemplate: (templateId: string, cutName: string) => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  fallbackReturnFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 const STAGE_OPTIONS: { id: PricingStageTab; label: string }[] = [
@@ -96,9 +98,72 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
   onJumpToCutInTemplate,
   mobileOpen,
   onCloseMobile,
+  fallbackReturnFocusRef,
 }) => {
   const [batchSelectorOpen, setBatchSelectorOpen] = useState(true);
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
+  const [showScrollHint, setShowScrollHint] = useState(false);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const collapseBtnRef = useRef<HTMLButtonElement | null>(null);
+  const expandBtnRef = useRef<HTMLButtonElement | null>(null);
+  const pendingDesktopFocusRef = useRef<'collapse' | 'expand' | null>(null);
+  const mobileDrawerRef = useRef<HTMLElement | null>(null);
+  const mobileDrawerCloseBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useDialogFocusTrap({
+    isOpen: mobileOpen,
+    containerRef: mobileDrawerRef,
+    initialFocusRef: mobileDrawerCloseBtnRef,
+    fallbackReturnFocusRef,
+    onClose: onCloseMobile,
+  });
+
+  useEffect(() => {
+    const action = pendingDesktopFocusRef.current;
+    if (!action) return;
+    pendingDesktopFocusRef.current = null;
+    if (action === 'collapse' && desktopCollapsed) {
+      expandBtnRef.current?.focus({ preventScroll: true });
+    } else if (action === 'expand' && !desktopCollapsed) {
+      collapseBtnRef.current?.focus({ preventScroll: true });
+    }
+  }, [desktopCollapsed]);
+
+  const updateScrollHint = useCallback(() => {
+    const el = scrollContainerRef.current;
+    if (!el || desktopCollapsed) {
+      setShowScrollHint(false);
+      return;
+    }
+    const remaining = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setShowScrollHint(remaining > 14);
+  }, [desktopCollapsed]);
+
+  useEffect(() => {
+    updateScrollHint();
+    const el = scrollContainerRef.current;
+    const handleResize = () => updateScrollHint();
+    window.addEventListener('resize', handleResize);
+    let observer: ResizeObserver | null = null;
+    if (el && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => updateScrollHint());
+      observer.observe(el);
+      if (el.firstElementChild) {
+        observer.observe(el.firstElementChild);
+      }
+    }
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      observer?.disconnect();
+    };
+  }, [
+    updateScrollHint,
+    activeTab,
+    cutSearchQuery,
+    batchSelectorOpen,
+    desktopCollapsed,
+    batches.length,
+  ]);
 
   const selectAndClose = (fn: () => void) => {
     fn();
@@ -107,7 +172,9 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
 
   const searchResults = useMemo(() => {
     const norm = normalizeSearchText(cutSearchQuery);
-    if (!norm) return { activeMatches: [], otherMatches: [] };
+    if (!norm) {
+      return { activeMatches: [], otherMatches: [], totalOtherMatchesCount: 0 };
+    }
 
     const activeTemplate = getTemplateById(activeBatch.templateId);
     const activeMatches = activeTemplate.cuts
@@ -146,8 +213,39 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
     return {
       activeMatches,
       otherMatches: otherMatches.slice(0, 6),
+      totalOtherMatchesCount: otherMatches.length,
     };
   }, [cutSearchQuery, activeBatch.templateId]);
+
+  const hiddenOtherMatchesCount = Math.max(
+    0,
+    searchResults.totalOtherMatchesCount - searchResults.otherMatches.length
+  );
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape') {
+      if (cutSearchQuery.length > 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        onChangeCutSearchQuery('');
+      }
+      return;
+    }
+
+    if (e.key === 'Enter') {
+      if (searchResults.activeMatches.length > 0) {
+        e.preventDefault();
+        const firstActive = searchResults.activeMatches[0];
+        selectAndClose(() => onJumpToCutInActiveBatch(firstActive.cutName));
+      } else if (searchResults.otherMatches.length > 0) {
+        e.preventDefault();
+        const firstOther = searchResults.otherMatches[0];
+        selectAndClose(() =>
+          onJumpToCutInTemplate(firstOther.templateId, firstOther.cutName)
+        );
+      }
+    }
+  };
 
   const navItemHeaderClass = (isActive: boolean) =>
     `w-full px-3 py-2 flex items-center justify-between text-left text-[13px] font-medium rounded-lg transition-colors ${
@@ -163,7 +261,9 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
         : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100'
     }`;
 
-  const renderMenuContent = (isDesktopRail: boolean) => (
+  const renderMenuContent = (isDesktopRail: boolean) => {
+    const scopePrefix = isDesktopRail ? 'desktop' : 'mobile';
+    return (
     <div className="saas-card rounded-xl overflow-hidden flex flex-col divide-y divide-slate-200/75 dark:divide-slate-800/85">
       {/* Global Cut Search Bar */}
       <div className="p-3 space-y-2">
@@ -176,11 +276,15 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
           </label>
           {isDesktopRail && (
             <button
+              ref={collapseBtnRef}
               type="button"
-              onClick={() => setDesktopCollapsed(true)}
+              onClick={() => {
+                pendingDesktopFocusRef.current = 'collapse';
+                setDesktopCollapsed(true);
+              }}
               aria-label="Recolher menu lateral"
               title="Recolher menu lateral"
-              className="p-1 text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
+              className="p-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
             >
               <PanelLeftClose className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -189,7 +293,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
 
         <div className="relative">
           <Search
-            className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2"
+            className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -197,15 +301,17 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
             type="text"
             value={cutSearchQuery}
             onChange={(e) => onChangeCutSearchQuery(e.target.value)}
+            onKeyDown={handleSearchKeyDown}
             placeholder="Ex: picanha, acém, lombo..."
-            className="w-full h-9 pl-8 pr-7 text-xs bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700/80 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400 transition-colors"
+            className="w-full h-9 pl-8 pr-9 text-xs bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700/80 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400 transition-colors"
           />
           {cutSearchQuery && (
             <button
               type="button"
               onClick={() => onChangeCutSearchQuery('')}
               aria-label="Limpar busca de corte"
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+              title="Limpar busca"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7 w-7 inline-flex items-center justify-center rounded-md text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -255,6 +361,11 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                     </div>
                   </button>
                 ))}
+                {hiddenOtherMatchesCount > 0 && (
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 px-1 pt-0.5">
+                    Exibindo 6 de {searchResults.totalOtherMatchesCount} cortes encontrados — digite mais para refinar.
+                  </p>
+                )}
               </div>
             )}
 
@@ -270,7 +381,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
 
       {/* Group 1: Main Workspace Navigation */}
       <nav aria-label="Módulos principais" className="p-2.5 space-y-1">
-        <div className="px-2 pb-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+        <div className="px-2 pb-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
           Navegação
         </div>
 
@@ -279,6 +390,11 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
           <button
             type="button"
             onClick={() => onSelectTab('dashboard')}
+            aria-current={activeTab === 'dashboard' ? 'page' : undefined}
+            aria-expanded={activeTab === 'dashboard'}
+            aria-controls={
+              activeTab === 'dashboard' ? `${scopePrefix}-nav-dashboard-panel` : undefined
+            }
             className={navItemHeaderClass(activeTab === 'dashboard')}
           >
             <span className="inline-flex items-center gap-2.5">
@@ -293,11 +409,15 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
           </button>
 
           {activeTab === 'dashboard' && (
-            <div className="mt-1 ml-3 pl-2.5 border-l border-slate-200 dark:border-slate-800 space-y-0.5 py-0.5">
+            <div
+              id={`${scopePrefix}-nav-dashboard-panel`}
+              className="mt-1 ml-3 pl-2.5 border-l border-slate-200 dark:border-slate-800 space-y-0.5 py-0.5"
+            >
               {DASHBOARD_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
+                  aria-current={dashboardSection === opt.id ? 'true' : undefined}
                   onClick={() => selectAndClose(() => onSelectDashboardSection(opt.id))}
                   className={subOptionClass(dashboardSection === opt.id)}
                 >
@@ -313,6 +433,9 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
           <button
             type="button"
             onClick={() => onSelectTab('stages')}
+            aria-current={activeTab === 'stages' ? 'page' : undefined}
+            aria-expanded={activeTab === 'stages'}
+            aria-controls={activeTab === 'stages' ? `${scopePrefix}-nav-stages-panel` : undefined}
             className={navItemHeaderClass(activeTab === 'stages')}
           >
             <span className="inline-flex items-center gap-2.5">
@@ -327,11 +450,15 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
           </button>
 
           {activeTab === 'stages' && (
-            <div className="mt-1 ml-3 pl-2.5 border-l border-slate-200 dark:border-slate-800 space-y-0.5 py-0.5">
+            <div
+              id={`${scopePrefix}-nav-stages-panel`}
+              className="mt-1 ml-3 pl-2.5 border-l border-slate-200 dark:border-slate-800 space-y-0.5 py-0.5"
+            >
               {STAGE_OPTIONS.map((stage) => (
                 <button
                   key={stage.id}
                   type="button"
+                  aria-current={activeStage === stage.id ? 'step' : undefined}
                   onClick={() => selectAndClose(() => onSelectStage(stage.id))}
                   className={subOptionClass(activeStage === stage.id)}
                 >
@@ -347,6 +474,9 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
           <button
             type="button"
             onClick={() => onSelectTab('kanban')}
+            aria-current={activeTab === 'kanban' ? 'page' : undefined}
+            aria-expanded={activeTab === 'kanban'}
+            aria-controls={activeTab === 'kanban' ? `${scopePrefix}-nav-kanban-panel` : undefined}
             className={navItemHeaderClass(activeTab === 'kanban')}
           >
             <span className="inline-flex items-center gap-2.5">
@@ -361,14 +491,20 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
           </button>
 
           {activeTab === 'kanban' && (
-            <div className="mt-1 ml-3 pl-2.5 border-l border-slate-200 dark:border-slate-800 space-y-0.5 py-0.5">
+            <div
+              id={`${scopePrefix}-nav-kanban-panel`}
+              role="group"
+              aria-label="Filtrar Quadro Kanban por proteína"
+              className="mt-1 ml-3 pl-2.5 border-l border-slate-200 dark:border-slate-800 space-y-0.5 py-0.5"
+            >
               <button
                 type="button"
+                aria-pressed={kanbanProteinFilter === 'all'}
                 onClick={() => selectAndClose(() => onSelectKanbanProteinFilter('all'))}
                 className={subOptionClass(kanbanProteinFilter === 'all')}
               >
                 <span>Todos os Lotes</span>
-                <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
+                <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
                   {batches.length}
                 </span>
               </button>
@@ -379,11 +515,12 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                     <button
                       key={prot}
                       type="button"
+                      aria-pressed={kanbanProteinFilter === prot}
                       onClick={() => selectAndClose(() => onSelectKanbanProteinFilter(prot))}
                       className={subOptionClass(kanbanProteinFilter === prot)}
                     >
                       <span>{PROTEIN_LABELS[prot]}</span>
-                      <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
+                      <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
                         {count}
                       </span>
                     </button>
@@ -399,6 +536,9 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
           <button
             type="button"
             onClick={() => onSelectTab('market')}
+            aria-current={activeTab === 'market' ? 'page' : undefined}
+            aria-expanded={activeTab === 'market'}
+            aria-controls={activeTab === 'market' ? `${scopePrefix}-nav-market-panel` : undefined}
             className={navItemHeaderClass(activeTab === 'market')}
           >
             <span className="inline-flex items-center gap-2.5">
@@ -413,13 +553,24 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
           </button>
 
           {activeTab === 'market' && (
-            <div className="mt-1 ml-3 pl-2.5 border-l border-slate-200 dark:border-slate-800 space-y-2 py-1">
-              <div className="space-y-0.5">
-                <div className="px-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+            <div
+              id={`${scopePrefix}-nav-market-panel`}
+              className="mt-1 ml-3 pl-2.5 border-l border-slate-200 dark:border-slate-800 space-y-2 py-1"
+            >
+              <div
+                role="group"
+                aria-labelledby={`${scopePrefix}-market-protein-label`}
+                className="space-y-0.5"
+              >
+                <div
+                  id={`${scopePrefix}-market-protein-label`}
+                  className="px-2 text-[11px] font-medium text-slate-500 dark:text-slate-400"
+                >
                   Por Proteína
                 </div>
                 <button
                   type="button"
+                  aria-pressed={marketProteinFilter === 'all'}
                   onClick={() => selectAndClose(() => onSelectMarketProteinFilter('all'))}
                   className={subOptionClass(marketProteinFilter === 'all')}
                 >
@@ -430,6 +581,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                     <button
                       key={prot}
                       type="button"
+                      aria-pressed={marketProteinFilter === prot}
                       onClick={() => selectAndClose(() => onSelectMarketProteinFilter(prot))}
                       className={subOptionClass(marketProteinFilter === prot)}
                     >
@@ -439,12 +591,20 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                 )}
               </div>
 
-              <div className="space-y-0.5 pt-1.5 border-t border-slate-200/70 dark:border-slate-800">
-                <div className="px-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+              <div
+                role="group"
+                aria-labelledby={`${scopePrefix}-market-mode-label`}
+                className="space-y-0.5 pt-1.5 border-t border-slate-200/70 dark:border-slate-800"
+              >
+                <div
+                  id={`${scopePrefix}-market-mode-label`}
+                  className="px-2 text-[11px] font-medium text-slate-500 dark:text-slate-400"
+                >
                   Por Modalidade
                 </div>
                 <button
                   type="button"
+                  aria-pressed={marketModeFilter === 'all'}
                   onClick={() => selectAndClose(() => onSelectMarketModeFilter('all'))}
                   className={subOptionClass(marketModeFilter === 'all')}
                 >
@@ -452,6 +612,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                 </button>
                 <button
                   type="button"
+                  aria-pressed={marketModeFilter === PurchaseMode.DESOSSA}
                   onClick={() => selectAndClose(() => onSelectMarketModeFilter(PurchaseMode.DESOSSA))}
                   className={subOptionClass(marketModeFilter === PurchaseMode.DESOSSA)}
                 >
@@ -459,6 +620,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                 </button>
                 <button
                   type="button"
+                  aria-pressed={marketModeFilter === PurchaseMode.CAIXARIA}
                   onClick={() => selectAndClose(() => onSelectMarketModeFilter(PurchaseMode.CAIXARIA))}
                   className={subOptionClass(marketModeFilter === PurchaseMode.CAIXARIA)}
                 >
@@ -471,31 +633,62 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
       </nav>
 
       {/* Group 2: Proteína, Modalidade & Lote Ativo */}
-      <div className="p-2.5">
+      <div className="p-2.5 bg-slate-50/40 dark:bg-slate-900/40">
         <button
           type="button"
           onClick={() => setBatchSelectorOpen((v) => !v)}
-          className="w-full px-2.5 py-2 flex items-center justify-between text-left text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 rounded-lg transition-colors"
+          aria-expanded={batchSelectorOpen}
+          aria-controls={isDesktopRail ? 'batch-selector-panel-desktop' : 'batch-selector-panel-mobile'}
+          className="w-full px-2.5 py-2 flex items-center justify-between gap-2 text-left text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 rounded-lg transition-colors"
         >
-          <span className="inline-flex items-center gap-2.5">
-            <Layers className="w-4 h-4 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
-            Tipo de Carne &amp; Lote
+          <span className="inline-flex items-center gap-2 min-w-0">
+            <Layers className="w-4 h-4 shrink-0 text-red-700 dark:text-red-400" aria-hidden="true" />
+            <span className="truncate">Tipo de Carne &amp; Lote</span>
           </span>
-          {batchSelectorOpen ? (
-            <ChevronDown className="w-3.5 h-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-          ) : (
-            <ChevronRight className="w-3.5 h-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-          )}
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 shrink-0">
+            <span>{batchSelectorOpen ? 'Recolher' : 'Expandir'}</span>
+            {batchSelectorOpen ? (
+              <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            )}
+          </span>
         </button>
 
+        {!batchSelectorOpen && (
+          <button
+            type="button"
+            onClick={() => setBatchSelectorOpen(true)}
+            className="mt-1.5 w-full px-2.5 py-2 text-left rounded-lg bg-white dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
+          >
+            <div className="text-[11px] font-mono font-medium text-slate-700 dark:text-slate-200 truncate">
+              {activeBatch.code} · {PROTEIN_LABELS[activeBatch.protein]} ·{' '}
+              {activeBatch.mode === PurchaseMode.DESOSSA ? 'Desossa' : 'Caixaria'}
+            </div>
+            <div className="text-[11px] text-red-700 dark:text-red-400 mt-0.5 font-medium">
+              Mostrar controles do lote
+            </div>
+          </button>
+        )}
+
         {batchSelectorOpen && (
-          <div className="mt-2 px-1 space-y-3">
+          <div
+            id={isDesktopRail ? 'batch-selector-panel-desktop' : 'batch-selector-panel-mobile'}
+            className="mt-2 px-1 space-y-2.5"
+          >
             {/* Protein Segmented Control */}
             <div className="space-y-1">
-              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Proteína do Cálculo
+              <div
+                id={`${scopePrefix}-batch-protein-label`}
+                className="text-[11px] font-medium text-slate-500 dark:text-slate-400"
+              >
+                Proteína do lote ({activeBatch.code})
               </div>
-              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-slate-950 rounded-lg">
+              <div
+                role="group"
+                aria-labelledby={`${scopePrefix}-batch-protein-label`}
+                className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-slate-950 rounded-lg"
+              >
                 {([ProteinType.BOVINO, ProteinType.SUINO, ProteinType.FRANGO] as ProteinType[]).map(
                   (prot) => {
                     const isSelected = activeBatch.protein === prot;
@@ -503,6 +696,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                       <button
                         key={prot}
                         type="button"
+                        aria-pressed={isSelected}
                         onClick={() => onChangeProtein(prot)}
                         className={`py-1.5 px-1.5 text-xs font-medium rounded-md transition-all ${
                           isSelected
@@ -520,12 +714,20 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
 
             {/* Mode Buttons */}
             <div className="space-y-1">
-              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Modalidade de Entrada
+              <div
+                id={`${scopePrefix}-batch-mode-label`}
+                className="text-[11px] font-medium text-slate-500 dark:text-slate-400"
+              >
+                Modalidade do lote ({activeBatch.code})
               </div>
-              <div className="grid grid-cols-1 gap-1 p-1 bg-slate-100 dark:bg-slate-950 rounded-lg">
+              <div
+                role="group"
+                aria-labelledby={`${scopePrefix}-batch-mode-label`}
+                className="grid grid-cols-1 gap-1 p-1 bg-slate-100 dark:bg-slate-950 rounded-lg"
+              >
                 <button
                   type="button"
+                  aria-pressed={activeBatch.mode === PurchaseMode.DESOSSA}
                   onClick={() => onChangeMode(PurchaseMode.DESOSSA)}
                   className={`py-1.5 px-2.5 text-left text-xs font-medium rounded-md transition-all ${
                     activeBatch.mode === PurchaseMode.DESOSSA
@@ -537,6 +739,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                 </button>
                 <button
                   type="button"
+                  aria-pressed={activeBatch.mode === PurchaseMode.CAIXARIA}
                   onClick={() => onChangeMode(PurchaseMode.CAIXARIA)}
                   className={`py-1.5 px-2.5 text-left text-xs font-medium rounded-md transition-all ${
                     activeBatch.mode === PurchaseMode.CAIXARIA
@@ -550,17 +753,25 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
             </div>
 
             {/* Saved Batches Quick Switch */}
-            <div className="space-y-1 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <div className="space-y-1 pt-2 border-t border-slate-200/70 dark:border-slate-800">
+              <div
+                id={`${scopePrefix}-batch-list-label`}
+                className="text-[11px] font-medium text-slate-500 dark:text-slate-400"
+              >
                 Lote Selecionado ({batches.length})
               </div>
-              <div className="space-y-1 max-h-44 overflow-y-auto pr-0.5">
+              <div
+                role="group"
+                aria-labelledby={`${scopePrefix}-batch-list-label`}
+                className="space-y-1 max-h-36 overflow-y-auto sidebar-scroll pr-1"
+              >
                 {batches.map((b) => {
                   const isCurrent = b.id === activeBatch.id;
                   return (
                     <button
                       key={b.id}
                       type="button"
+                      aria-current={isCurrent ? 'true' : undefined}
                       onClick={() => selectAndClose(() => onSelectBatch(b.id))}
                       className={`w-full px-2.5 py-1.5 text-left rounded-lg text-xs transition-colors ${
                         isCurrent
@@ -581,7 +792,8 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
         )}
       </div>
     </div>
-  );
+    );
+  };
 
   return (
     <>
@@ -592,48 +804,77 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
           desktopCollapsed ? 'w-14' : 'w-[276px]'
         }`}
       >
-        <div className="sticky top-[4.5rem] max-h-[calc(100vh-5.5rem)] overflow-y-auto">
-          {desktopCollapsed ? (
-            <div className="saas-card rounded-xl p-2 flex flex-col items-center gap-1.5">
+        <div className="sticky top-[4.5rem]">
+          <div
+            ref={scrollContainerRef}
+            onScroll={updateScrollHint}
+            className="max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain sidebar-scroll pr-1"
+          >
+            {desktopCollapsed ? (
+              <div className="saas-card rounded-xl p-2 flex flex-col items-center gap-1.5">
+                <button
+                  ref={expandBtnRef}
+                  type="button"
+                  onClick={() => {
+                    pendingDesktopFocusRef.current = 'expand';
+                    setDesktopCollapsed(false);
+                  }}
+                  aria-label="Expandir menu lateral"
+                  title="Expandir menu lateral"
+                  className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                >
+                  <PanelLeftOpen className="w-4 h-4" aria-hidden="true" />
+                </button>
+                <div className="w-6 h-px bg-slate-200 dark:bg-slate-800 my-0.5" />
+                {(
+                  [
+                    { id: 'dashboard', label: 'Visão Geral', Icon: BarChart3 },
+                    { id: 'stages', label: 'Etapas da Precificação', Icon: Calculator },
+                    { id: 'kanban', label: 'Quadro Kanban', Icon: Kanban },
+                    { id: 'market', label: 'Tabela de Mercado', Icon: BookOpen },
+                  ] as const
+                ).map(({ id, label, Icon }) => {
+                  const isActive = activeTab === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => onSelectTab(id)}
+                      aria-label={label}
+                      aria-current={isActive ? 'page' : undefined}
+                      title={label}
+                      className={`w-9 h-9 inline-flex items-center justify-center rounded-lg transition-colors ${
+                        isActive
+                          ? 'bg-red-50 dark:bg-red-950/55 text-red-700 dark:text-red-400'
+                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              renderMenuContent(true)
+            )}
+          </div>
+
+          {!desktopCollapsed && showScrollHint && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 pt-6 pb-2 px-2 flex justify-center rounded-b-xl bg-gradient-to-t from-[var(--surface-canvas)] via-[var(--surface-canvas)]/90 to-transparent">
               <button
                 type="button"
-                onClick={() => setDesktopCollapsed(false)}
-                aria-label="Expandir menu lateral"
-                title="Expandir menu lateral"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                onClick={() => {
+                  scrollContainerRef.current?.scrollTo({
+                    top: scrollContainerRef.current.scrollHeight,
+                    behavior: 'smooth',
+                  });
+                }}
+                className="pointer-events-auto h-7 px-3 rounded-full text-[11px] font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-sm hover:border-red-400 dark:hover:border-red-500 hover:text-red-700 dark:hover:text-red-400 inline-flex items-center gap-1 transition-colors"
               >
-                <PanelLeftOpen className="w-4 h-4" aria-hidden="true" />
+                <span>Controles do lote abaixo</span>
+                <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
-              <div className="w-6 h-px bg-slate-200 dark:bg-slate-800 my-0.5" />
-              {(
-                [
-                  { id: 'dashboard', label: 'Visão Geral', Icon: BarChart3 },
-                  { id: 'stages', label: 'Etapas da Precificação', Icon: Calculator },
-                  { id: 'kanban', label: 'Quadro Kanban', Icon: Kanban },
-                  { id: 'market', label: 'Tabela de Mercado', Icon: BookOpen },
-                ] as const
-              ).map(({ id, label, Icon }) => {
-                const isActive = activeTab === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => onSelectTab(id)}
-                    aria-label={label}
-                    title={label}
-                    className={`w-9 h-9 inline-flex items-center justify-center rounded-lg transition-colors ${
-                      isActive
-                        ? 'bg-red-50 dark:bg-red-950/55 text-red-700 dark:text-red-400'
-                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                );
-              })}
             </div>
-          ) : (
-            renderMenuContent(true)
           )}
         </div>
       </aside>
@@ -646,12 +887,24 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-50 w-76 max-w-[86vw] bg-slate-50 dark:bg-slate-950 h-full overflow-y-auto border-r border-slate-200 dark:border-slate-800 shadow-2xl p-3 space-y-3">
+          <aside
+            ref={mobileDrawerRef}
+            id="mobile-navigation-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mobile-drawer-title"
+            tabIndex={-1}
+            className="relative z-50 w-76 max-w-[86vw] bg-slate-50 dark:bg-slate-950 h-full overflow-y-auto border-r border-slate-200 dark:border-slate-800 shadow-2xl p-3 space-y-3"
+          >
             <div className="px-2 py-1.5 flex items-center justify-between">
-              <span className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <span
+                id="mobile-drawer-title"
+                className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100"
+              >
                 Menu de Navegação
               </span>
               <button
+                ref={mobileDrawerCloseBtnRef}
                 type="button"
                 onClick={onCloseMobile}
                 className="h-8 px-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-lg transition-colors"

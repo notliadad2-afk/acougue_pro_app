@@ -1,9 +1,26 @@
-import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, FileText, Plus, Search, Trash2 } from 'lucide-react';
-import { KANBAN_STAGE_META, PROTEIN_LABELS } from '../data/butcherResearchData';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { KANBAN_STAGE_META, MODE_LABELS, PROTEIN_LABELS } from '../data/butcherResearchData';
 import { KanbanStage, MeatBatch, ProteinType } from '../types/butcher';
 import { generateBatchPdfReport } from '../utils/pdfReportGenerator';
-import { calculateBatchPricing, formatBRL, formatKg, formatPct } from '../utils/pricingEngine';
+import {
+  calculateBatchPricing,
+  formatBRL,
+  formatKg,
+  formatPct,
+  matchesSearchTokens,
+} from '../utils/pricingEngine';
+import { useDialogFocusTrap } from '../hooks/useDialogFocusTrap';
+import { ToastTone } from './ToastContainer';
 
 interface KanbanBoardViewProps {
   batches: MeatBatch[];
@@ -13,6 +30,7 @@ interface KanbanBoardViewProps {
   onMoveStage: (batchId: string, nextStage: KanbanStage) => void;
   onDeleteBatch: (batchId: string) => void;
   onOpenNewBatch: () => void;
+  onNotify?: (message: string, tone?: ToastTone) => void;
 }
 
 const ORDERED_STAGES: KanbanStage[] = [
@@ -30,21 +48,73 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
   onMoveStage,
   onDeleteBatch,
   onOpenNewBatch,
+  onNotify,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [draggedBatchId, setDraggedBatchId] = useState<string | null>(null);
   const [dragOverStage, setDragOverStage] = useState<KanbanStage | null>(null);
+  const [batchPendingDelete, setBatchPendingDelete] = useState<MeatBatch | null>(null);
+  const addBatchBtnRef = useRef<HTMLButtonElement>(null);
+  const deleteDialogRef = useRef<HTMLDivElement>(null);
+  const cancelDeleteBtnRef = useRef<HTMLButtonElement>(null);
+  const prevMoveBtnRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const nextMoveBtnRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const pendingMoveFocusRef = useRef<{ batchId: string; direction: 'prev' | 'next' } | null>(null);
 
-  const filteredBatches = batches.filter((b) => {
-    const matchesProtein = proteinFilter === 'all' || b.protein === proteinFilter;
-    const term = searchTerm.trim().toLowerCase();
-    const matchesSearch =
-      !term ||
-      b.title.toLowerCase().includes(term) ||
-      b.supplier.toLowerCase().includes(term) ||
-      b.code.toLowerCase().includes(term);
-    return matchesProtein && matchesSearch;
+  useEffect(() => {
+    prevMoveBtnRefs.current.forEach((el, id) => {
+      if (!el.isConnected) prevMoveBtnRefs.current.delete(id);
+    });
+    nextMoveBtnRefs.current.forEach((el, id) => {
+      if (!el.isConnected) nextMoveBtnRefs.current.delete(id);
+    });
+
+    const pending = pendingMoveFocusRef.current;
+    if (!pending) return;
+    pendingMoveFocusRef.current = null;
+
+    const prevBtn = prevMoveBtnRefs.current.get(pending.batchId);
+    const nextBtn = nextMoveBtnRefs.current.get(pending.batchId);
+    const primary = pending.direction === 'prev' ? prevBtn : nextBtn;
+    const fallback = pending.direction === 'prev' ? nextBtn : prevBtn;
+
+    const target =
+      primary && primary.isConnected && !primary.disabled
+        ? primary
+        : fallback && fallback.isConnected && !fallback.disabled
+          ? fallback
+          : null;
+
+    target?.focus({ preventScroll: true });
+  }, [batches]);
+
+  useDialogFocusTrap({
+    isOpen: Boolean(batchPendingDelete),
+    containerRef: deleteDialogRef,
+    initialFocusRef: cancelDeleteBtnRef,
+    fallbackReturnFocusRef: addBatchBtnRef,
+    onClose: () => setBatchPendingDelete(null),
   });
+
+  const trimmedSearchTerm = searchTerm.trim();
+  const hasSearchTerm = trimmedSearchTerm.length > 0;
+  const proteinFilteredBatches = batches.filter(
+    (b) => proteinFilter === 'all' || b.protein === proteinFilter
+  );
+  const filteredBatches = proteinFilteredBatches.filter((b) =>
+    matchesSearchTokens(
+      [
+        b.title,
+        b.code,
+        b.supplier,
+        b.protein,
+        PROTEIN_LABELS[b.protein],
+        b.mode,
+        MODE_LABELS[b.mode],
+      ],
+      searchTerm
+    )
+  );
 
   const handleDrop = (stage: KanbanStage) => {
     if (draggedBatchId) {
@@ -70,19 +140,38 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative">
             <Search
-              className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"
+              className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
+              aria-label="Buscar lote ou fornecedor"
               placeholder="Buscar lote ou fornecedor..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="h-9 pl-8.5 pr-3 text-xs bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700/80 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 w-56 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400 transition-colors"
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && searchTerm.length > 0) {
+                  e.preventDefault();
+                  setSearchTerm('');
+                }
+              }}
+              className="h-9 pl-8.5 pr-9 text-xs bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700/80 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 w-56 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400 transition-colors"
             />
+            {searchTerm.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                aria-label="Limpar busca no Kanban"
+                title="Limpar busca"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7 w-7 inline-flex items-center justify-center rounded-md text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            )}
           </div>
 
           <button
+            ref={addBatchBtnRef}
             type="button"
             onClick={onOpenNewBatch}
             className="h-9 px-3.5 inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-red-700 dark:bg-red-600 rounded-lg shadow-2xs hover:bg-red-800 dark:hover:bg-red-500 transition-colors whitespace-nowrap"
@@ -92,6 +181,54 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Empty Search Banner (preserves 4 columns below) */}
+      {hasSearchTerm && filteredBatches.length === 0 && (
+        <div
+          role="status"
+          className="saas-card rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3"
+        >
+          <p className="text-xs text-slate-600 dark:text-slate-300">
+            {proteinFilteredBatches.length === 0 && proteinFilter !== 'all' ? (
+              <>
+                Não há lotes na proteína{' '}
+                <strong className="font-semibold text-slate-900 dark:text-slate-100">
+                  {PROTEIN_LABELS[proteinFilter]}
+                </strong>{' '}
+                para corresponder à busca{' '}
+                <strong className="font-semibold text-slate-900 dark:text-slate-100">
+                  "{trimmedSearchTerm}"
+                </strong>
+                . Ajuste o filtro de proteína no menu lateral ou limpe a busca.
+              </>
+            ) : (
+              <>
+                Nenhum lote encontrado para{' '}
+                <strong className="font-semibold text-slate-900 dark:text-slate-100">
+                  "{trimmedSearchTerm}"
+                </strong>
+                {proteinFilter !== 'all' ? (
+                  <>
+                    {' '}
+                    no filtro{' '}
+                    <strong className="font-semibold text-slate-900 dark:text-slate-100">
+                      {PROTEIN_LABELS[proteinFilter]}
+                    </strong>
+                  </>
+                ) : null}
+                .
+              </>
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={() => setSearchTerm('')}
+            className="h-8 px-3 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap"
+          >
+            Limpar busca
+          </button>
+        </div>
+      )}
 
       {/* 4-Column Kanban Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-4 items-start">
@@ -180,9 +317,9 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
                           {batches.length > 1 && (
                             <button
                               type="button"
-                              onClick={() => onDeleteBatch(b.id)}
+                              onClick={() => setBatchPendingDelete(b)}
                               aria-label={`Remover lote ${b.title}`}
-                              className="p-1 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-md transition-colors shrink-0"
+                              className="p-1 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-md transition-colors shrink-0"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -233,19 +370,51 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
                         <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1">
                             <button
+                              ref={(el) => {
+                                if (el) {
+                                  prevMoveBtnRefs.current.set(b.id, el);
+                                }
+                              }}
                               type="button"
                               disabled={!prevStage}
-                              onClick={() => prevStage && onMoveStage(b.id, prevStage)}
-                              aria-label="Mover para etapa anterior"
+                              onClick={() => {
+                                if (!prevStage) return;
+                                pendingMoveFocusRef.current = {
+                                  batchId: b.id,
+                                  direction: 'prev',
+                                };
+                                onMoveStage(b.id, prevStage);
+                              }}
+                              aria-label={
+                                prevStage
+                                  ? `Mover lote ${b.code} (${b.title}) para etapa anterior: ${KANBAN_STAGE_META[prevStage].title}`
+                                  : `Etapa anterior indisponível para lote ${b.code} (${b.title})`
+                              }
                               className="h-7 w-7 inline-flex items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                             >
                               <ChevronLeft className="w-3.5 h-3.5" />
                             </button>
                             <button
+                              ref={(el) => {
+                                if (el) {
+                                  nextMoveBtnRefs.current.set(b.id, el);
+                                }
+                              }}
                               type="button"
                               disabled={!nextStage}
-                              onClick={() => nextStage && onMoveStage(b.id, nextStage)}
-                              aria-label="Avançar para próxima etapa"
+                              onClick={() => {
+                                if (!nextStage) return;
+                                pendingMoveFocusRef.current = {
+                                  batchId: b.id,
+                                  direction: 'next',
+                                };
+                                onMoveStage(b.id, nextStage);
+                              }}
+                              aria-label={
+                                nextStage
+                                  ? `Avançar lote ${b.code} (${b.title}) para próxima etapa: ${KANBAN_STAGE_META[nextStage].title}`
+                                  : `Próxima etapa indisponível para lote ${b.code} (${b.title})`
+                              }
                               className="h-7 w-7 inline-flex items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                             >
                               <ChevronRight className="w-3.5 h-3.5" />
@@ -255,7 +424,17 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
                           <div className="flex items-center gap-1.5">
                             <button
                               type="button"
-                              onClick={() => generateBatchPdfReport(item)}
+                              onClick={() => {
+                                try {
+                                  generateBatchPdfReport(item);
+                                  onNotify?.(
+                                    `Relatório PDF de ${b.code} exportado com sucesso.`,
+                                    'success'
+                                  );
+                                } catch {
+                                  onNotify?.('Não foi possível gerar o relatório PDF.', 'error');
+                                }
+                              }}
                               aria-label={`Baixar relatório PDF de ${b.title}`}
                               className="h-7 px-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-md inline-flex items-center gap-1 transition-colors whitespace-nowrap"
                             >
@@ -280,6 +459,99 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
           );
         })}
       </div>
+
+      {/* Delete Batch Confirmation Dialog */}
+      {batchPendingDelete && (
+        <div
+          ref={deleteDialogRef}
+          tabIndex={-1}
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="delete-batch-dialog-title"
+          aria-describedby="delete-batch-dialog-desc"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              setBatchPendingDelete(null);
+            }
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs"
+        >
+          <div
+            style={{ boxShadow: 'var(--shadow-popover)' }}
+            className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
+          >
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 flex items-center justify-center shrink-0">
+                  <AlertTriangle
+                    className="w-4 h-4 text-rose-700 dark:text-rose-400"
+                    aria-hidden="true"
+                  />
+                </div>
+                <h2
+                  id="delete-batch-dialog-title"
+                  className="font-display text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100"
+                >
+                  Confirmar exclusão do lote
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBatchPendingDelete(null)}
+                aria-label="Cancelar exclusão"
+                className="h-8 w-8 inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-3 text-xs">
+              <p
+                id="delete-batch-dialog-desc"
+                className="text-slate-600 dark:text-slate-300 leading-relaxed"
+              >
+                Tem certeza de que deseja excluir permanentemente este lote e seus ajustes de precificação?
+              </p>
+
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 space-y-0.5">
+                <div className="font-semibold text-slate-900 dark:text-slate-100">
+                  <span className="font-mono text-red-700 dark:text-red-400 mr-1.5">
+                    {batchPendingDelete.code}
+                  </span>
+                  {batchPendingDelete.title}
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {PROTEIN_LABELS[batchPendingDelete.protein]} ·{' '}
+                  {batchPendingDelete.supplier || 'Fornecedor Padrão'} ·{' '}
+                  {batchPendingDelete.entryWeightKg} kg
+                </div>
+              </div>
+            </div>
+
+            <div className="px-5 py-3.5 bg-slate-50/70 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2.5">
+              <button
+                ref={cancelDeleteBtnRef}
+                type="button"
+                onClick={() => setBatchPendingDelete(null)}
+                className="h-9 px-4 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const idToDelete = batchPendingDelete.id;
+                  setBatchPendingDelete(null);
+                  onDeleteBatch(idToDelete);
+                }}
+                className="h-9 px-4 text-xs font-semibold text-white bg-rose-700 dark:bg-rose-600 rounded-lg shadow-2xs hover:bg-rose-800 dark:hover:bg-rose-500 transition-colors"
+              >
+                Excluir Lote
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

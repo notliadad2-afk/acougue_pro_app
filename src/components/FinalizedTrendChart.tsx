@@ -214,8 +214,8 @@ export const FinalizedTrendChart: React.FC<FinalizedTrendChartProps> = ({
         </div>
       ) : (
         <>
-          <div className="h-72 w-full mt-4">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="h-72 w-full min-w-0 mt-4">
+            <ResponsiveContainer width="100%" height={288}>
               <LineChart
                 data={chartData}
                 margin={{ top: 12, right: 16, left: 2, bottom: 8 }}

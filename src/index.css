@@ -128,6 +128,38 @@ input[type="number"].no-spinner {
   background: rgba(100, 116, 139, 0.55);
 }
 
+/* Visible yet refined scrollbar for sidebar navigation */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.5) rgba(148, 163, 184, 0.14);
+}
+html.dark .sidebar-scroll {
+  scrollbar-color: rgba(148, 163, 184, 0.45) rgba(30, 41, 59, 0.55);
+}
+.sidebar-scroll::-webkit-scrollbar {
+  width: 7px;
+}
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: rgba(148, 163, 184, 0.12);
+  border-radius: 9999px;
+}
+html.dark .sidebar-scroll::-webkit-scrollbar-track {
+  background: rgba(30, 41, 59, 0.55);
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.45);
+  border-radius: 9999px;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(71, 85, 105, 0.7);
+}
+html.dark .sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.42);
+}
+html.dark .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(203, 213, 225, 0.65);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

@@ -21,7 +21,26 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({
     placeAbove: false,
   });
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const isPointerDownRef = useRef(false);
+  const openOriginRef = useRef<'none' | 'hover' | 'focus' | 'click'>('none');
   const tooltipId = useId();
+
+  const cancelScheduledClose = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const scheduleClose = () => {
+    cancelScheduledClose();
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      openOriginRef.current = 'none';
+      setOpen(false);
+    }, 140);
+  };
 
   const updatePosition = () => {
     const el = triggerRef.current;
@@ -41,24 +60,38 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({
     setCoords({ top, left, placeAbove });
   };
 
-  const handleOpen = () => {
+  const handleOpen = (origin: 'hover' | 'focus' | 'click') => {
+    cancelScheduledClose();
+    if (openOriginRef.current !== 'click' || origin === 'click') {
+      openOriginRef.current = origin;
+    }
     updatePosition();
     setOpen(true);
   };
 
   useEffect(() => {
+    return () => cancelScheduledClose();
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
     const handleScrollOrResize = () => updatePosition();
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        cancelScheduledClose();
+        openOriginRef.current = 'none';
+        setOpen(false);
+      }
     };
     window.addEventListener('scroll', handleScrollOrResize, true);
     window.addEventListener('resize', handleScrollOrResize);
-    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('keydown', handleKeyDown, true);
     return () => {
       window.removeEventListener('scroll', handleScrollOrResize, true);
       window.removeEventListener('resize', handleScrollOrResize);
-      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('keydown', handleKeyDown, true);
     };
   }, [open]);
 
@@ -69,19 +102,41 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({
         type="button"
         aria-label={ariaLabel || `Explicação: ${title}`}
         aria-describedby={open ? tooltipId : undefined}
-        onMouseEnter={handleOpen}
-        onMouseLeave={() => setOpen(false)}
-        onFocus={handleOpen}
-        onBlur={() => setOpen(false)}
-        onClick={(e) => {
-          e.stopPropagation();
-          if (open) {
-            setOpen(false);
-          } else {
-            handleOpen();
+        onMouseEnter={() => {
+          cancelScheduledClose();
+          handleOpen(open && openOriginRef.current === 'click' ? 'click' : 'hover');
+        }}
+        onMouseLeave={() => {
+          if (openOriginRef.current !== 'click') {
+            scheduleClose();
           }
         }}
-        className="p-0.5 text-slate-400 dark:text-slate-500 hover:text-red-700 dark:hover:text-red-400 focus-visible:text-red-700 dark:focus-visible:text-red-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 rounded-md transition-colors"
+        onPointerDown={() => {
+          isPointerDownRef.current = true;
+        }}
+        onFocus={() => {
+          if (isPointerDownRef.current) {
+            isPointerDownRef.current = false;
+            return;
+          }
+          handleOpen('focus');
+        }}
+        onBlur={() => {
+          cancelScheduledClose();
+          openOriginRef.current = 'none';
+          setOpen(false);
+        }}
+        onClick={(e) => {
+          e.stopPropagation();
+          cancelScheduledClose();
+          if (open && openOriginRef.current === 'click') {
+            openOriginRef.current = 'none';
+            setOpen(false);
+          } else {
+            handleOpen('click');
+          }
+        }}
+        className="p-0.5 text-slate-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 focus-visible:text-red-700 dark:focus-visible:text-red-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 rounded-md transition-colors"
       >
         <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
@@ -90,13 +145,22 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({
         <div
           id={tooltipId}
           role="tooltip"
+          onMouseEnter={() => {
+            cancelScheduledClose();
+          }}
+          onMouseLeave={() => {
+            if (openOriginRef.current !== 'click') {
+              scheduleClose();
+            }
+          }}
+          onClick={(e) => e.stopPropagation()}
           style={{
             top: `${coords.top}px`,
             left: `${coords.left}px`,
             transform: coords.placeAbove ? 'translateY(-100%)' : undefined,
             boxShadow: 'var(--shadow-popover)',
           }}
-          className="fixed z-50 w-72 bg-slate-900 dark:bg-slate-800 text-white rounded-xl border border-slate-700/80 dark:border-slate-600/80 p-3.5 text-left pointer-events-none"
+          className="fixed z-50 w-72 bg-slate-900 dark:bg-slate-800 text-white rounded-xl border border-slate-700/80 dark:border-slate-600/80 p-3.5 text-left"
         >
           <div className="text-xs font-semibold text-white tracking-tight">{title}</div>
           <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">{description}</p>

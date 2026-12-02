@@ -8,6 +8,7 @@ interface TopBarProps {
   activeBatchTitle: string;
   activeBatchCode: string;
   isDark: boolean;
+  mobileMenuOpen: boolean;
   onToggleTheme: () => void;
   onSelectTab: (tab: MainViewTab) => void;
   onOpenNewBatch: () => void;
@@ -35,6 +36,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   activeBatchTitle,
   activeBatchCode,
   isDark,
+  mobileMenuOpen,
   onToggleTheme,
   onSelectTab,
   onOpenNewBatch,
@@ -48,7 +50,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             type="button"
             onClick={onToggleMobileMenu}
-            aria-label="Abrir menu lateral"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation-drawer"
+            aria-label={mobileMenuOpen ? 'Fechar menu lateral' : 'Abrir menu lateral'}
             className="lg:hidden h-9 w-9 inline-flex items-center justify-center -ml-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >
             <Menu className="w-4.5 h-4.5" aria-hidden="true" />

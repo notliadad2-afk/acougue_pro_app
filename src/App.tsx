@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, ArrowLeftRight, X } from 'lucide-react';
 import { DashboardView } from './components/DashboardView';
 import { KanbanBoardView } from './components/KanbanBoardView';
 import {
@@ -10,13 +11,16 @@ import { MarketReferenceView } from './components/MarketReferenceView';
 import { NewBatchModal } from './components/NewBatchModal';
 import { PricingStagesView } from './components/PricingStagesView';
 import { QuickEntryBar } from './components/QuickEntryBar';
+import { ToastContainer, ToastItem, ToastTone } from './components/ToastContainer';
 import { TopBar } from './components/TopBar';
 import {
   DEFAULT_STORE_COST_SETTINGS,
   INITIAL_BATCHES,
   MEAT_TEMPLATES,
+  PROTEIN_LABELS,
   getTemplateById,
 } from './data/butcherResearchData';
+import { useDialogFocusTrap } from './hooks/useDialogFocusTrap';
 import {
   KanbanStage,
   MainViewTab,
@@ -26,6 +30,20 @@ import {
   PurchaseMode,
 } from './types/butcher';
 import { calculateBatchPricing } from './utils/pricingEngine';
+
+interface PendingBatchReplacement {
+  actionLabel: string;
+  targetDescription: string;
+  changesSummary: string[];
+  apply: () => void;
+}
+
+interface PendingBatchSwitch {
+  targetBatchCode: string;
+  targetBatchTitle: string;
+  changesSummary: string[];
+  apply: () => void;
+}
 
 const STORAGE_KEY_BATCHES = 'cortecerto_batches_v2';
 const STORAGE_KEY_BATCHES_LEGACY = 'cortecerto_batches_v1';
@@ -78,6 +96,65 @@ export default function App() {
   const [cutSearchQuery, setCutSearchQuery] = useState('');
   const [isNewBatchOpen, setIsNewBatchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pendingReplacement, setPendingReplacement] =
+    useState<PendingBatchReplacement | null>(null);
+  const [pendingBatchSwitch, setPendingBatchSwitch] =
+    useState<PendingBatchSwitch | null>(null);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const toastTimersRef = useRef<Map<number, number>>(new Map());
+  const nextToastIdRef = useRef(1);
+  const hasWarnedStorageErrorRef = useRef(false);
+  const mainContentRef = useRef<HTMLElement>(null);
+  const replaceDialogRef = useRef<HTMLDivElement>(null);
+  const replaceCancelBtnRef = useRef<HTMLButtonElement>(null);
+  const switchDialogRef = useRef<HTMLDivElement>(null);
+  const switchContinueBtnRef = useRef<HTMLButtonElement>(null);
+
+  const dismissToast = useCallback((id: number) => {
+    const timer = toastTimersRef.current.get(id);
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      toastTimersRef.current.delete(id);
+    }
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const showToast = useCallback(
+    (message: string, tone: ToastTone = 'success') => {
+      const id = nextToastIdRef.current++;
+      setToasts((prev) => [...prev.slice(-2), { id, message, tone }]);
+      const timer = window.setTimeout(() => {
+        toastTimersRef.current.delete(id);
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, 4500);
+      toastTimersRef.current.set(id, timer);
+    },
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      toastTimersRef.current.forEach((timer) => window.clearTimeout(timer));
+      toastTimersRef.current.clear();
+    };
+  }, []);
+
+  useDialogFocusTrap({
+    isOpen: Boolean(pendingReplacement),
+    containerRef: replaceDialogRef,
+    initialFocusRef: replaceCancelBtnRef,
+    fallbackReturnFocusRef: mainContentRef,
+    onClose: () => setPendingReplacement(null),
+  });
+
+  useDialogFocusTrap({
+    isOpen: Boolean(pendingBatchSwitch),
+    containerRef: switchDialogRef,
+    initialFocusRef: switchContinueBtnRef,
+    fallbackReturnFocusRef: mainContentRef,
+    onClose: () => setPendingBatchSwitch(null),
+  });
+
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
       return localStorage.getItem(STORAGE_KEY_THEME) === 'dark';
@@ -103,10 +180,17 @@ export default function App() {
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY_BATCHES, JSON.stringify(batches));
+      hasWarnedStorageErrorRef.current = false;
     } catch {
-      // ignore
+      if (!hasWarnedStorageErrorRef.current) {
+        hasWarnedStorageErrorRef.current = true;
+        showToast(
+          'Não foi possível salvar seus dados neste navegador. Suas alterações podem ser perdidas ao recarregar a página.',
+          'info'
+        );
+      }
     }
-  }, [batches]);
+  }, [batches, showToast]);
 
   useEffect(() => {
     try {
@@ -124,42 +208,134 @@ export default function App() {
     return calculateBatchPricing(activeBatch);
   }, [activeBatch]);
 
-  const handleUpdateActiveBatch = (patch: Partial<MeatBatch>) => {
+  const getManualChangesForReplacement = useCallback((batch: MeatBatch): string[] => {
+    const changes: string[] = [];
+    const overrideCount = Object.keys(batch.cutOverrides).length;
+    if (overrideCount > 0) {
+      changes.push(
+        overrideCount === 1
+          ? '1 ajuste manual em corte (rendimento, margem ou preço)'
+          : `${overrideCount} ajustes manuais em cortes (rendimento, margem ou preço)`
+      );
+    }
+    const tpl = getTemplateById(batch.templateId);
+    if (batch.entryWeightKg !== tpl.defaultWeightKg) {
+      changes.push(`Peso de entrada alterado (${batch.entryWeightKg} kg)`);
+    }
+    if (batch.entryPricePerKg !== tpl.defaultPricePerKg) {
+      changes.push(`Preço da nota alterado (R$ ${batch.entryPricePerKg.toFixed(2)}/kg)`);
+    }
+    return changes;
+  }, []);
+
+  const applyActiveBatchPatch = (patch: Partial<MeatBatch>) => {
     setBatches((prev) =>
       prev.map((b) => (b.id === activeBatch.id ? { ...b, ...patch } : b))
     );
   };
 
+  const confirmReplaceIfModified = (
+    actionLabel: string,
+    targetDescription: string,
+    apply: () => void
+  ) => {
+    const changesSummary = getManualChangesForReplacement(activeBatch);
+    if (changesSummary.length > 0) {
+      setPendingReplacement({
+        actionLabel,
+        targetDescription,
+        changesSummary,
+        apply,
+      });
+      return;
+    }
+    apply();
+  };
+
+  const handleSelectBatch = (nextBatchId: string, afterSelect?: () => void) => {
+    if (nextBatchId === activeBatch.id) {
+      afterSelect?.();
+      return;
+    }
+
+    const targetBatch = batches.find((b) => b.id === nextBatchId);
+    if (!targetBatch) return;
+
+    const applySwitch = () => {
+      setActiveBatchId(nextBatchId);
+      afterSelect?.();
+    };
+
+    const changesSummary = getManualChangesForReplacement(activeBatch);
+    if (changesSummary.length > 0) {
+      setPendingBatchSwitch({
+        targetBatchCode: targetBatch.code,
+        targetBatchTitle: targetBatch.title,
+        changesSummary,
+        apply: applySwitch,
+      });
+      return;
+    }
+
+    applySwitch();
+  };
+
+  const handleUpdateActiveBatch = (patch: Partial<MeatBatch>) => {
+    if (patch.templateId !== undefined && patch.templateId !== activeBatch.templateId) {
+      const nextTpl = getTemplateById(patch.templateId);
+      confirmReplaceIfModified(
+        'Trocar peça/modelo do lote ativo',
+        `O modelo "${nextTpl.name}" substituirá os dados de ${activeBatch.code} (${activeBatch.title}).`,
+        () => applyActiveBatchPatch(patch)
+      );
+      return;
+    }
+    applyActiveBatchPatch(patch);
+  };
+
   const handleChangeProtein = (protein: ProteinType) => {
+    if (protein === activeBatch.protein) return;
     const firstMatch =
       MEAT_TEMPLATES.find((t) => t.protein === protein && t.mode === activeBatch.mode) ||
       MEAT_TEMPLATES.find((t) => t.protein === protein);
     if (firstMatch) {
-      handleUpdateActiveBatch({
-        protein: firstMatch.protein,
-        mode: firstMatch.mode,
-        templateId: firstMatch.id,
-        title: firstMatch.name,
-        entryWeightKg: firstMatch.defaultWeightKg,
-        entryPricePerKg: firstMatch.defaultPricePerKg,
-        cutOverrides: {},
-      });
+      confirmReplaceIfModified(
+        `Alterar proteína para ${PROTEIN_LABELS[protein]}`,
+        `O modelo "${firstMatch.name}" substituirá o lote ativo ${activeBatch.code} (${activeBatch.title}).`,
+        () =>
+          applyActiveBatchPatch({
+            protein: firstMatch.protein,
+            mode: firstMatch.mode,
+            templateId: firstMatch.id,
+            title: firstMatch.name,
+            entryWeightKg: firstMatch.defaultWeightKg,
+            entryPricePerKg: firstMatch.defaultPricePerKg,
+            cutOverrides: {},
+          })
+      );
     }
   };
 
   const handleChangeMode = (mode: PurchaseMode) => {
+    if (mode === activeBatch.mode) return;
     const firstMatch = MEAT_TEMPLATES.find(
       (t) => t.protein === activeBatch.protein && t.mode === mode
     );
     if (firstMatch) {
-      handleUpdateActiveBatch({
-        mode: firstMatch.mode,
-        templateId: firstMatch.id,
-        title: firstMatch.name,
-        entryWeightKg: firstMatch.defaultWeightKg,
-        entryPricePerKg: firstMatch.defaultPricePerKg,
-        cutOverrides: {},
-      });
+      const modeLabel = mode === PurchaseMode.DESOSSA ? 'Desossa' : 'Caixaria';
+      confirmReplaceIfModified(
+        `Alterar modalidade para ${modeLabel}`,
+        `O modelo "${firstMatch.name}" substituirá o lote ativo ${activeBatch.code} (${activeBatch.title}).`,
+        () =>
+          applyActiveBatchPatch({
+            mode: firstMatch.mode,
+            templateId: firstMatch.id,
+            title: firstMatch.name,
+            entryWeightKg: firstMatch.defaultWeightKg,
+            entryPricePerKg: firstMatch.defaultPricePerKg,
+            cutOverrides: {},
+          })
+      );
     }
   };
 
@@ -190,10 +366,11 @@ export default function App() {
   };
 
   const handleResetOverrides = () => {
-    handleUpdateActiveBatch({
+    applyActiveBatchPatch({
       cutOverrides: {},
       costSettings: { ...DEFAULT_STORE_COST_SETTINGS },
     });
+    showToast(`Ajustes de ${activeBatch.code} restaurados ao padrão.`, 'success');
   };
 
   const handleCreateBatch = (newBatch: MeatBatch) => {
@@ -201,6 +378,7 @@ export default function App() {
     setActiveBatchId(newBatch.id);
     setActiveTab('stages');
     setActiveStage(1);
+    showToast(`Lote ${newBatch.code} (${newBatch.title}) criado com sucesso.`, 'success');
   };
 
   const handleMoveKanbanStage = (batchId: string, nextStage: KanbanStage) => {
@@ -210,6 +388,13 @@ export default function App() {
   };
 
   const handleDeleteBatch = (batchId: string) => {
+    const target = batches.find((b) => b.id === batchId);
+    if (!target || batches.length <= 1) {
+      if (batches.length <= 1) {
+        showToast('Mantenha pelo menos 1 lote ativo no quadro.', 'info');
+      }
+      return;
+    }
     setBatches((prev) => {
       if (prev.length <= 1) return prev;
       const filtered = prev.filter((b) => b.id !== batchId);
@@ -218,21 +403,35 @@ export default function App() {
       }
       return filtered;
     });
+    showToast(`Lote ${target.code} (${target.title}) excluído.`, 'success');
   };
 
   const handleSimulateTemplate = (templateId: string) => {
     const template = getTemplateById(templateId);
-    handleUpdateActiveBatch({
-      templateId: template.id,
-      title: template.name,
-      protein: template.protein,
-      mode: template.mode,
-      entryWeightKg: template.defaultWeightKg,
-      entryPricePerKg: template.defaultPricePerKg,
-      cutOverrides: {},
-    });
-    setActiveTab('stages');
-    setActiveStage(2);
+    const applySimulation = () => {
+      applyActiveBatchPatch({
+        templateId: template.id,
+        title: template.name,
+        protein: template.protein,
+        mode: template.mode,
+        entryWeightKg: template.defaultWeightKg,
+        entryPricePerKg: template.defaultPricePerKg,
+        cutOverrides: {},
+      });
+      setActiveTab('stages');
+      setActiveStage(2);
+    };
+
+    if (templateId === activeBatch.templateId && getManualChangesForReplacement(activeBatch).length === 0) {
+      applySimulation();
+      return;
+    }
+
+    confirmReplaceIfModified(
+      'Simular modelo no lote ativo',
+      `O modelo "${template.name}" substituirá os dados de ${activeBatch.code} (${activeBatch.title}).`,
+      applySimulation
+    );
   };
 
   const handleJumpToCutInActiveBatch = (cutName: string) => {
@@ -242,18 +441,24 @@ export default function App() {
 
   const handleJumpToCutInTemplate = (templateId: string, cutName: string) => {
     const template = getTemplateById(templateId);
-    handleUpdateActiveBatch({
-      templateId: template.id,
-      title: template.name,
-      protein: template.protein,
-      mode: template.mode,
-      entryWeightKg: template.defaultWeightKg,
-      entryPricePerKg: template.defaultPricePerKg,
-      cutOverrides: {},
-    });
-    setCutSearchQuery(cutName);
-    setActiveTab('stages');
-    setActiveStage(5);
+    confirmReplaceIfModified(
+      `Carregar peça com corte "${cutName}"`,
+      `O modelo "${template.name}" substituirá o lote ativo ${activeBatch.code} (${activeBatch.title}).`,
+      () => {
+        applyActiveBatchPatch({
+          templateId: template.id,
+          title: template.name,
+          protein: template.protein,
+          mode: template.mode,
+          entryWeightKg: template.defaultWeightKg,
+          entryPricePerKg: template.defaultPricePerKg,
+          cutOverrides: {},
+        });
+        setCutSearchQuery(cutName);
+        setActiveTab('stages');
+        setActiveStage(5);
+      }
+    );
   };
 
   return (
@@ -264,6 +469,7 @@ export default function App() {
         activeBatchTitle={activeBatch.title}
         activeBatchCode={activeBatch.code}
         isDark={isDark}
+        mobileMenuOpen={mobileMenuOpen}
         onToggleTheme={() => setIsDark((prev) => !prev)}
         onSelectTab={setActiveTab}
         onOpenNewBatch={() => setIsNewBatchOpen(true)}
@@ -287,7 +493,7 @@ export default function App() {
           onSelectMarketModeFilter={setMarketModeFilter}
           activeBatch={activeBatch}
           batches={batches}
-          onSelectBatch={setActiveBatchId}
+          onSelectBatch={handleSelectBatch}
           onChangeProtein={handleChangeProtein}
           onChangeMode={handleChangeMode}
           cutSearchQuery={cutSearchQuery}
@@ -296,10 +502,15 @@ export default function App() {
           onJumpToCutInTemplate={handleJumpToCutInTemplate}
           mobileOpen={mobileMenuOpen}
           onCloseMobile={() => setMobileMenuOpen(false)}
+          fallbackReturnFocusRef={mainContentRef}
         />
 
         {/* Right Visualization Area */}
-        <main className="flex-1 min-w-0 space-y-5">
+        <main
+          ref={mainContentRef}
+          tabIndex={-1}
+          className="flex-1 min-w-0 space-y-5 focus:outline-none"
+        >
           {(activeTab === 'dashboard' || activeTab === 'stages') && (
             <QuickEntryBar
               activeBatch={activeBatch}
@@ -315,12 +526,13 @@ export default function App() {
               batches={batches}
               sectionFilter={dashboardSection}
               isDark={isDark}
-              onSelectBatch={(id) => setActiveBatchId(id)}
+              onSelectBatch={handleSelectBatch}
               onOpenStage={(stage) => {
                 setActiveStage(stage);
                 setActiveTab('stages');
               }}
               onOpenKanban={() => setActiveTab('kanban')}
+              onNotify={showToast}
             />
           )}
 
@@ -334,6 +546,7 @@ export default function App() {
               onSelectStage={setActiveStage}
               onUpdateCutOverride={handleUpdateCutOverride}
               onResetOverrides={handleResetOverrides}
+              onNotify={showToast}
             />
           )}
 
@@ -342,14 +555,16 @@ export default function App() {
               batches={batches}
               activeBatchId={activeBatch.id}
               proteinFilter={kanbanProteinFilter}
-              onSelectBatchAndInspect={(id) => {
-                setActiveBatchId(id);
-                setActiveTab('stages');
-                setActiveStage(2);
-              }}
+              onSelectBatchAndInspect={(id) =>
+                handleSelectBatch(id, () => {
+                  setActiveTab('stages');
+                  setActiveStage(2);
+                })
+              }
               onMoveStage={handleMoveKanbanStage}
               onDeleteBatch={handleDeleteBatch}
               onOpenNewBatch={() => setIsNewBatchOpen(true)}
+              onNotify={showToast}
             />
           )}
 
@@ -378,7 +593,195 @@ export default function App() {
         isOpen={isNewBatchOpen}
         onClose={() => setIsNewBatchOpen(false)}
         onCreateBatch={handleCreateBatch}
+        fallbackReturnFocusRef={mainContentRef}
       />
+
+      {pendingReplacement && (
+        <div
+          ref={replaceDialogRef}
+          tabIndex={-1}
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="replace-batch-dialog-title"
+          aria-describedby="replace-batch-dialog-desc"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              setPendingReplacement(null);
+            }
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs"
+        >
+          <div
+            style={{ boxShadow: 'var(--shadow-popover)' }}
+            className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
+          >
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 flex items-center justify-center shrink-0">
+                  <AlertTriangle
+                    className="w-4 h-4 text-amber-700 dark:text-amber-400"
+                    aria-hidden="true"
+                  />
+                </div>
+                <h2
+                  id="replace-batch-dialog-title"
+                  className="font-display text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100"
+                >
+                  {pendingReplacement.actionLabel}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingReplacement(null)}
+                aria-label="Cancelar substituição"
+                className="h-8 w-8 inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-3 text-xs">
+              <p
+                id="replace-batch-dialog-desc"
+                className="text-slate-600 dark:text-slate-300 leading-relaxed"
+              >
+                {pendingReplacement.targetDescription} As alterações manuais abaixo serão perdidas:
+              </p>
+
+              <ul className="p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/70 space-y-1 text-amber-900 dark:text-amber-200 list-disc list-inside">
+                {pendingReplacement.changesSummary.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="px-5 py-3.5 bg-slate-50/70 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2.5">
+              <button
+                ref={replaceCancelBtnRef}
+                type="button"
+                onClick={() => setPendingReplacement(null)}
+                className="h-9 px-4 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const applyFn = pendingReplacement.apply;
+                  setPendingReplacement(null);
+                  applyFn();
+                  showToast(`Modelo aplicado ao lote ${activeBatch.code}.`, 'info');
+                }}
+                className="h-9 px-4 text-xs font-semibold text-white bg-red-700 dark:bg-red-600 rounded-lg shadow-2xs hover:bg-red-800 dark:hover:bg-red-500 transition-colors"
+              >
+                Confirmar Substituição
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {pendingBatchSwitch && (
+        <div
+          ref={switchDialogRef}
+          tabIndex={-1}
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="switch-batch-dialog-title"
+          aria-describedby="switch-batch-dialog-desc"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              setPendingBatchSwitch(null);
+            }
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs"
+        >
+          <div
+            style={{ boxShadow: 'var(--shadow-popover)' }}
+            className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
+          >
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 flex items-center justify-center shrink-0">
+                  <ArrowLeftRight
+                    className="w-4 h-4 text-amber-700 dark:text-amber-400"
+                    aria-hidden="true"
+                  />
+                </div>
+                <h2
+                  id="switch-batch-dialog-title"
+                  className="font-display text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100"
+                >
+                  Confirmar troca de lote
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingBatchSwitch(null)}
+                aria-label="Continuar no lote atual"
+                className="h-8 w-8 inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-3 text-xs">
+              <p
+                id="switch-batch-dialog-desc"
+                className="text-slate-600 dark:text-slate-300 leading-relaxed"
+              >
+                Você realizou alterações neste lote. Elas já foram salvas automaticamente. Deseja realmente abrir outro lote?
+              </p>
+
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 space-y-1">
+                <div className="text-slate-700 dark:text-slate-200">
+                  <span className="font-medium">Lote atual:</span>{' '}
+                  <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                    {activeBatch.code}
+                  </span>{' '}
+                  · {activeBatch.title}
+                </div>
+                <div className="text-slate-700 dark:text-slate-200">
+                  <span className="font-medium">Abrir lote:</span>{' '}
+                  <span className="font-mono font-semibold text-red-700 dark:text-red-400">
+                    {pendingBatchSwitch.targetBatchCode}
+                  </span>{' '}
+                  · {pendingBatchSwitch.targetBatchTitle}
+                </div>
+                <ul className="pt-1 text-[11px] text-slate-600 dark:text-slate-400 list-disc list-inside space-y-0.5">
+                  {pendingBatchSwitch.changesSummary.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="px-5 py-3.5 bg-slate-50/70 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2.5">
+              <button
+                ref={switchContinueBtnRef}
+                type="button"
+                onClick={() => setPendingBatchSwitch(null)}
+                className="h-9 px-4 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+              >
+                Continuar no lote atual
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const applyFn = pendingBatchSwitch.apply;
+                  setPendingBatchSwitch(null);
+                  applyFn();
+                }}
+                className="h-9 px-4 text-xs font-semibold text-white bg-red-700 dark:bg-red-600 rounded-lg shadow-2xs hover:bg-red-800 dark:hover:bg-red-500 transition-colors"
+              >
+                Trocar de lote
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }

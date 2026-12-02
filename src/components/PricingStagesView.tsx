@@ -18,6 +18,7 @@ import { generateBatchPdfReport } from '../utils/pdfReportGenerator';
 import { formatBRL, formatKg, formatPct, normalizeSearchText } from '../utils/pricingEngine';
 import { EditableNumberField } from './EditableNumberField';
 import { InfoTooltip } from './InfoTooltip';
+import { ToastTone } from './ToastContainer';
 
 interface PricingStagesViewProps {
   summary: BatchCalculationSummary;
@@ -35,6 +36,7 @@ interface PricingStagesViewProps {
     }
   ) => void;
   onResetOverrides: () => void;
+  onNotify?: (message: string, tone?: ToastTone) => void;
 }
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -61,6 +63,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
   onSelectStage,
   onUpdateCutOverride,
   onResetOverrides,
+  onNotify,
 }) => {
   const normalizedQuery = normalizeSearchText(cutSearchQuery);
   const isSearchActive = normalizedQuery.length > 0;
@@ -78,46 +81,54 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
   const alertedCuts = displayedCuts.filter((c) => c.marginAlertStatus !== 'ok');
   const hasCriticalAlert = alertedCuts.some((c) => c.marginAlertStatus === 'critical');
 
+  const rawTotalYieldPercent = summary.cuts.reduce((sum, c) => sum + c.yieldPercent, 0);
+  const hasYieldOverflow = Math.round(rawTotalYieldPercent * 10) / 10 > 100;
+
   const handleExportCSV = () => {
-    const headers = [
-      'Corte',
-      'Categoria',
-      'Rendimento (%)',
-      'Peso Restante (kg)',
-      'Perda (kg)',
-      'Custo Alocado (R$/kg)',
-      'Markup (x)',
-      'Margem Bruta (%)',
-      'Margem Liquida (%)',
-      'Preco Sugerido (R$/kg)',
-      'Preco Praticado (R$/kg)',
-      'Faturamento (R$)',
-      'Lucro Liquido (R$)',
-    ];
-    const rows = summary.cuts.map((c) => [
-      `"${c.name}"`,
-      `"${CATEGORY_LABEL[c.category]}"`,
-      c.yieldPercent.toFixed(1),
-      c.remainingWeightKg.toFixed(2),
-      c.lostWeightKg.toFixed(2),
-      c.allocatedCostPerKg.toFixed(2),
-      c.markupMultiplier.toFixed(2),
-      c.effectiveGrossMarginPercent.toFixed(1),
-      c.effectiveNetMarginPercent.toFixed(1),
-      c.suggestedPricePerKg.toFixed(2),
-      c.practicedPricePerKg.toFixed(2),
-      c.projectedRevenue.toFixed(2),
-      c.projectedNetProfit.toFixed(2),
-    ]);
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      [headers.join(';'), ...rows.map((r) => r.join(';'))].join('\n');
-    const link = document.createElement('a');
-    link.href = encodeURI(csvContent);
-    link.download = `tabela_final_${summary.batch.code.toLowerCase()}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    try {
+      const headers = [
+        'Corte',
+        'Categoria',
+        'Rendimento (%)',
+        'Peso Restante (kg)',
+        'Perda (kg)',
+        'Custo Alocado (R$/kg)',
+        'Markup (x)',
+        'Margem Bruta (%)',
+        'Margem Liquida (%)',
+        'Preco Sugerido (R$/kg)',
+        'Preco Praticado (R$/kg)',
+        'Faturamento (R$)',
+        'Lucro Liquido (R$)',
+      ];
+      const rows = summary.cuts.map((c) => [
+        `"${c.name}"`,
+        `"${CATEGORY_LABEL[c.category]}"`,
+        c.yieldPercent.toFixed(1),
+        c.remainingWeightKg.toFixed(2),
+        c.lostWeightKg.toFixed(2),
+        c.allocatedCostPerKg.toFixed(2),
+        c.markupMultiplier.toFixed(2),
+        c.effectiveGrossMarginPercent.toFixed(1),
+        c.effectiveNetMarginPercent.toFixed(1),
+        c.suggestedPricePerKg.toFixed(2),
+        c.practicedPricePerKg.toFixed(2),
+        c.projectedRevenue.toFixed(2),
+        c.projectedNetProfit.toFixed(2),
+      ]);
+      const csvContent =
+        'data:text/csv;charset=utf-8,' +
+        [headers.join(';'), ...rows.map((r) => r.join(';'))].join('\n');
+      const link = document.createElement('a');
+      link.href = encodeURI(csvContent);
+      link.download = `tabela_final_${summary.batch.code.toLowerCase()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      onNotify?.(`Arquivo CSV de ${summary.batch.code} exportado com sucesso.`, 'success');
+    } catch {
+      onNotify?.('Não foi possível exportar o arquivo CSV.', 'error');
+    }
   };
 
   return (
@@ -155,7 +166,14 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
             )}
             <button
               type="button"
-              onClick={() => generateBatchPdfReport(summary)}
+              onClick={() => {
+                try {
+                  generateBatchPdfReport(summary);
+                  onNotify?.(`Relatório PDF de ${summary.batch.code} exportado com sucesso.`, 'success');
+                } catch {
+                  onNotify?.('Não foi possível gerar o relatório PDF.', 'error');
+                }
+              }}
               className="h-8 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
             >
               <FileText className="w-3.5 h-3.5 text-red-700 dark:text-red-400" aria-hidden="true" />
@@ -193,13 +211,17 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
         </div>
 
         {/* Interactive 5-Stage Progress Switcher */}
-        <div className="px-5 py-2 bg-slate-50/75 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-1.5 overflow-x-auto">
+        <nav
+          aria-label="Etapas da precificação"
+          className="px-5 py-2 bg-slate-50/75 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-1.5 overflow-x-auto"
+        >
           {STAGE_PILL_LABELS.map((step) => {
             const isCurrent = activeStage === step.id;
             return (
               <button
                 key={step.id}
                 type="button"
+                aria-current={isCurrent ? 'step' : undefined}
                 onClick={() => onSelectStage(step.id)}
                 className={`h-7 px-3 text-xs font-medium rounded-md whitespace-nowrap shrink-0 transition-all ${
                   isCurrent
@@ -211,7 +233,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
               </button>
             );
           })}
-        </div>
+        </nav>
       </div>
 
       {/* Active Cut Search Filter Banner */}
@@ -411,6 +433,28 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
               Desconta automaticamente ossos, sebo, aparas descartadas e exsudação do vácuo para apurar o custo real do quilo vendável. Ajuste o rendimento (%) diretamente na coluna editável.
             </p>
           </div>
+
+          {hasYieldOverflow && (
+            <div
+              role="status"
+              className="px-6 py-3 bg-amber-50/90 dark:bg-amber-950/45 border-b border-amber-200 dark:border-amber-800/80 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-100"
+            >
+              <AlertTriangle
+                className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <div>
+                <span className="font-semibold">
+                  Soma dos rendimentos informados: {formatPct(rawTotalYieldPercent)}
+                </span>
+                <span className="text-amber-800/90 dark:text-amber-200/90">
+                  {' '}
+                  — O total dos cortes ultrapassou 100%. Para manter a consistência do peso aproveitável, o rendimento calculado do lote permanece limitado a{' '}
+                  <strong className="font-mono">100,0%</strong>.
+                </span>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800/80 bg-slate-50/60 dark:bg-slate-950/40 border-b border-slate-100 dark:border-slate-800/80">
             <div className="px-6 py-4">
@@ -827,13 +871,13 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                       </td>
                       <td className="py-2.5 px-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
                         <div>{CATEGORY_LABEL[cut.category]}</div>
-                        <div className="text-[11px] font-mono text-slate-400 dark:text-slate-500 tabular-nums">
+                        <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400 tabular-nums">
                           Mín: {formatPct(cut.categoryMinNetMarginPercent)} líq.
                         </div>
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
                         <div>{cut.marketGrossMarginRange}</div>
-                        <div className="text-[11px] text-slate-400 dark:text-slate-500">
+                        <div className="text-[11px] text-slate-600 dark:text-slate-400">
                           Mín. bruta: {formatPct(cut.categoryMinGrossMarginPercent)}
                         </div>
                       </td>
@@ -1102,7 +1146,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                   <td className="py-3.5 px-3 text-right font-mono text-slate-700 dark:text-slate-300 tabular-nums">
                     {formatBRL(summary.totalInvestment)}
                   </td>
-                  <td className="py-3.5 px-3 text-right font-mono text-slate-400 dark:text-slate-500">—</td>
+                  <td className="py-3.5 px-3 text-right font-mono text-slate-500 dark:text-slate-400">—</td>
                   <td className="py-3.5 px-3 text-right font-mono text-slate-700 dark:text-slate-300 tabular-nums">
                     Média{' '}
                     {formatBRL(

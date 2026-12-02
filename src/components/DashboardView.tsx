@@ -11,6 +11,7 @@ import { generateBatchPdfReport } from '../utils/pdfReportGenerator';
 import { calculateBatchPricing, formatBRL, formatKg, formatPct } from '../utils/pricingEngine';
 import { FinalizedTrendChart } from './FinalizedTrendChart';
 import { DashboardSectionFilter } from './LeftSidebarMenu';
+import { ToastTone } from './ToastContainer';
 
 interface DashboardViewProps {
   summary: BatchCalculationSummary;
@@ -20,7 +21,17 @@ interface DashboardViewProps {
   onSelectBatch: (batchId: string) => void;
   onOpenStage: (stage: PricingStageTab) => void;
   onOpenKanban: () => void;
+  onNotify?: (message: string, tone?: ToastTone) => void;
 }
+
+const SECTION_LABELS: Record<DashboardSectionFilter, string> = {
+  all: 'Painel Completo',
+  kpis: 'Indicadores (KPIs)',
+  trend: 'Tendência (5 Finalizadas)',
+  losses: 'Balanço de Perdas',
+  chart: 'Gráfico Custo × Vitrine',
+  batches: 'Lotes em Operação',
+};
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   summary,
@@ -30,6 +41,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onSelectBatch,
   onOpenStage,
   onOpenKanban,
+  onNotify,
 }) => {
   const allBatchSummaries = batches.map((b) => calculateBatchPricing(b));
   const totalKanbanInvestment = allBatchSummaries.reduce((s, x) => s + x.totalInvestment, 0);
@@ -52,41 +64,58 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   );
 
   const handleExportSummary = () => {
-    const headers = [
-      'Corte',
-      'Rendimento (%)',
-      'Peso Restante (kg)',
-      'Custo Nota (R$/kg)',
-      'Custo Real Alocado (R$/kg)',
-      'Markup (x)',
-      'Margem Bruta (%)',
-      'Margem Liquida (%)',
-      'Preco Final (R$/kg)',
-      'Faturamento (R$)',
-      'Lucro Liquido (R$)',
-    ];
-    const rows = summary.cuts.map((c) => [
-      `"${c.name}"`,
-      c.yieldPercent.toFixed(1),
-      c.remainingWeightKg.toFixed(2),
-      summary.entryPricePerKg.toFixed(2),
-      c.allocatedCostPerKg.toFixed(2),
-      c.markupMultiplier.toFixed(2),
-      c.effectiveGrossMarginPercent.toFixed(1),
-      c.effectiveNetMarginPercent.toFixed(1),
-      c.practicedPricePerKg.toFixed(2),
-      c.projectedRevenue.toFixed(2),
-      c.projectedNetProfit.toFixed(2),
-    ]);
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      [headers.join(';'), ...rows.map((r) => r.join(';'))].join('\n');
-    const link = document.createElement('a');
-    link.href = encodeURI(csvContent);
-    link.download = `precificacao_${summary.batch.code.toLowerCase()}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    try {
+      const headers = [
+        'Corte',
+        'Rendimento (%)',
+        'Peso Restante (kg)',
+        'Custo Nota (R$/kg)',
+        'Custo Real Alocado (R$/kg)',
+        'Markup (x)',
+        'Margem Bruta (%)',
+        'Margem Liquida (%)',
+        'Preco Final (R$/kg)',
+        'Faturamento (R$)',
+        'Lucro Liquido (R$)',
+      ];
+      const rows = summary.cuts.map((c) => [
+        `"${c.name}"`,
+        c.yieldPercent.toFixed(1),
+        c.remainingWeightKg.toFixed(2),
+        summary.entryPricePerKg.toFixed(2),
+        c.allocatedCostPerKg.toFixed(2),
+        c.markupMultiplier.toFixed(2),
+        c.effectiveGrossMarginPercent.toFixed(1),
+        c.effectiveNetMarginPercent.toFixed(1),
+        c.practicedPricePerKg.toFixed(2),
+        c.projectedRevenue.toFixed(2),
+        c.projectedNetProfit.toFixed(2),
+      ]);
+      const csvContent =
+        'data:text/csv;charset=utf-8,' +
+        [headers.join(';'), ...rows.map((r) => r.join(';'))].join('\n');
+      const link = document.createElement('a');
+      link.href = encodeURI(csvContent);
+      link.download = `precificacao_${summary.batch.code.toLowerCase()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      onNotify?.(`Arquivo CSV de ${summary.batch.code} exportado com sucesso.`, 'success');
+    } catch {
+      onNotify?.('Não foi possível exportar o arquivo CSV.', 'error');
+    }
+  };
+
+  const handleExportPdf = (targetSummary: BatchCalculationSummary) => {
+    try {
+      generateBatchPdfReport(targetSummary);
+      onNotify?.(
+        `Relatório PDF de ${targetSummary.batch.code} exportado com sucesso.`,
+        'success'
+      );
+    } catch {
+      onNotify?.('Não foi possível gerar o relatório PDF.', 'error');
+    }
   };
 
   const yieldBarPct = Math.max(5, Math.min(100, summary.totalYieldPercent));
@@ -107,6 +136,49 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div className="space-y-5">
+      {/* Consistent Dashboard Action Bar across all section filters */}
+      <div className="saas-card rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <div className="text-xs text-slate-500 dark:text-slate-400">
+          <span className="font-display font-semibold text-slate-900 dark:text-slate-100 text-sm mr-2">
+            {SECTION_LABELS[sectionFilter]}
+          </span>
+          <span>{summary.template.name}</span>
+          <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
+            {' '}·{' '}
+          </span>
+          <span className="font-mono text-[11px] text-slate-700 dark:text-slate-300">
+            {summary.batch.code}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => handleExportPdf(summary)}
+            className="h-8 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+          >
+            <FileText className="w-3.5 h-3.5 text-red-700 dark:text-red-400" aria-hidden="true" />
+            Baixar PDF
+          </button>
+          <button
+            type="button"
+            onClick={handleExportSummary}
+            className="h-8 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+          >
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+            Exportar CSV
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenStage(5)}
+            className="h-8 px-3 text-xs font-semibold text-white bg-red-700 dark:bg-red-600 rounded-lg hover:bg-red-800 dark:hover:bg-red-500 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+          >
+            Tabela Final
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
       {/* 4-Column KPI Strip */}
       {showKpis && (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -297,41 +369,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               } saas-card rounded-xl p-5 sm:p-6 flex flex-col justify-between`}
             >
               <div>
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                      Formação de Preço por Corte (Custo Real vs. Vitrine)
-                    </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      Comparativo automático entre o custo alocado pós-perda e o preço final a trabalhar
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => generateBatchPdfReport(summary)}
-                      className="h-8 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
-                    >
-                      <FileText className="w-3.5 h-3.5 text-red-700 dark:text-red-400" aria-hidden="true" />
-                      Baixar PDF
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleExportSummary}
-                      className="h-8 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
-                    >
-                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                      Exportar CSV
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onOpenStage(5)}
-                      className="h-8 px-3 text-xs font-semibold text-white bg-red-700 dark:bg-red-600 rounded-lg hover:bg-red-800 dark:hover:bg-red-500 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
-                    >
-                      Tabela Final
-                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
+                <div>
+                  <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                    Formação de Preço por Corte (Custo Real vs. Vitrine)
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Comparativo automático entre o custo alocado pós-perda e o preço final a trabalhar
+                  </p>
                 </div>
 
                 <div className="mt-5 space-y-3.5">
@@ -343,7 +387,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-medium text-slate-800 dark:text-slate-200 truncate pr-4">
                             {cut.name}{' '}
-                            <span className="font-mono text-slate-400 dark:text-slate-500 font-normal tabular-nums">
+                            <span className="font-mono text-slate-500 dark:text-slate-400 font-normal tabular-nums">
                               · {formatKg(cut.remainingWeightKg)}
                             </span>
                           </span>
@@ -458,9 +502,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       }`}
                     >
                       <td className="py-2.5 pl-6 pr-4">
-                        <div className="font-medium text-slate-900 dark:text-slate-100">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSelectBatch(item.batch.id);
+                          }}
+                          aria-pressed={isSelected}
+                          aria-label={`Selecionar lote ${item.batch.code}: ${item.batch.title}`}
+                          className="block text-left font-medium text-slate-900 dark:text-slate-100 cursor-pointer"
+                        >
                           {item.batch.title}
-                        </div>
+                        </button>
                         <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
                           {item.batch.code} · {item.batch.supplier}
                         </div>
@@ -493,7 +546,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            generateBatchPdfReport(item);
+                            handleExportPdf(item);
                           }}
                           aria-label={`Baixar relatório PDF de ${item.batch.title}`}
                           className="h-7 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md hover:bg-slate-100 dark:hover:bg-slate-700 inline-flex items-center gap-1 transition-colors"

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pencil } from 'lucide-react';
 
 interface EditableNumberFieldProps {
@@ -18,6 +18,30 @@ interface EditableNumberFieldProps {
   className?: string;
 }
 
+function getStepPrecision(step: number): number {
+  const stepStr = String(step);
+  const dotIdx = stepStr.indexOf('.');
+  return dotIdx >= 0 ? stepStr.length - dotIdx - 1 : 2;
+}
+
+function isIncompleteDecimal(raw: string): boolean {
+  const trimmed = raw.trim();
+  return (
+    trimmed === '' ||
+    trimmed === '-' ||
+    trimmed === '.' ||
+    trimmed === ',' ||
+    trimmed === '-.' ||
+    trimmed === '-,' ||
+    /[.,]$/.test(trimmed)
+  );
+}
+
+function parseNumericInput(raw: string): number {
+  const normalized = raw.trim().replace(',', '.');
+  return Number(normalized);
+}
+
 export const EditableNumberField: React.FC<EditableNumberFieldProps> = ({
   id,
   ariaLabel,
@@ -34,6 +58,124 @@ export const EditableNumberField: React.FC<EditableNumberFieldProps> = ({
   compact = false,
   className = '',
 }) => {
+  const [isFocused, setIsFocused] = useState(false);
+  const [draft, setDraft] = useState(() => String(value));
+
+  const latestRef = useRef({ isFocused, draft, min, max, onChange });
+  latestRef.current = { isFocused, draft, min, max, onChange };
+  const committedOnBlurRef = useRef(false);
+  const initialValueOnFocusRef = useRef(value);
+
+  const clampValue = (num: number): number => {
+    const lower = Math.max(min, num);
+    return max !== undefined ? Math.min(max, lower) : lower;
+  };
+
+  // Ensure edits aren't lost if the input unmounts before onBlur fires
+  useEffect(() => {
+    return () => {
+      const {
+        isFocused: focused,
+        draft: currentDraft,
+        min: currentMin,
+        max: currentMax,
+        onChange: emitChange,
+      } = latestRef.current;
+      if (!focused || committedOnBlurRef.current) return;
+      const trimmed = currentDraft.trim().replace(',', '.');
+      if (trimmed === '' || trimmed === '-' || trimmed === '.' || trimmed === '-.') {
+        return;
+      }
+      const parsed = Number(trimmed);
+      if (Number.isFinite(parsed)) {
+        const lower = Math.max(currentMin, parsed);
+        const clamped = currentMax !== undefined ? Math.min(currentMax, lower) : lower;
+        emitChange(clamped);
+      }
+    };
+  }, []);
+
+  const handleFocus = () => {
+    committedOnBlurRef.current = false;
+    initialValueOnFocusRef.current = value;
+    setIsFocused(true);
+    setDraft(String(value));
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value;
+    const allowedPattern = min < 0 ? /^-?\d*([.,]\d*)?$/ : /^\d*([.,]\d*)?$/;
+    if (!allowedPattern.test(raw)) {
+      return;
+    }
+
+    setDraft(raw);
+
+    if (isIncompleteDecimal(raw)) {
+      return;
+    }
+
+    const parsed = parseNumericInput(raw);
+    if (!Number.isFinite(parsed)) {
+      return;
+    }
+
+    if (parsed >= min && (max === undefined || parsed <= max)) {
+      onChange(parsed);
+    }
+  };
+
+  const commitAndBlur = () => {
+    committedOnBlurRef.current = true;
+    const raw = draft;
+    const parsed = isIncompleteDecimal(raw) && !/[.,]$/.test(raw.trim())
+      ? NaN
+      : parseNumericInput(raw);
+
+    if (!Number.isFinite(parsed)) {
+      onChange(min);
+      setDraft(String(min));
+    } else {
+      const clamped = clampValue(parsed);
+      onChange(clamped);
+      setDraft(String(clamped));
+    }
+    setIsFocused(false);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      const initialValue = initialValueOnFocusRef.current;
+      setDraft(String(initialValue));
+      if (value !== initialValue) {
+        onChange(initialValue);
+      }
+      return;
+    }
+
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      e.currentTarget.blur();
+      return;
+    }
+
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const parsed = parseNumericInput(draft);
+      const base = Number.isFinite(parsed) ? parsed : value;
+      const delta = e.key === 'ArrowUp' ? step : -step;
+      const precision = Math.max(getStepPrecision(step), 2);
+      const stepped = Number((base + delta).toFixed(precision));
+      const clamped = clampValue(stepped);
+      setDraft(String(clamped));
+      onChange(clamped);
+    }
+  };
+
+  const displayValue = isFocused ? draft : String(value);
+
   const containerTheme =
     status === 'critical'
       ? 'bg-rose-50/75 dark:bg-rose-950/50 border-rose-400/90 dark:border-rose-500/75 hover:border-rose-500 dark:hover:border-rose-400 focus-within:border-rose-600 focus-within:ring-2 focus-within:ring-rose-600/15'
@@ -71,27 +213,22 @@ export const EditableNumberField: React.FC<EditableNumberFieldProps> = ({
       )}
       <input
         id={id}
-        type="number"
+        type="text"
+        inputMode="decimal"
+        role="spinbutton"
         aria-label={ariaLabel}
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => {
-          const parsed = parseFloat(e.target.value);
-          if (Number.isNaN(parsed)) {
-            onChange(min);
-          } else {
-            const clamped =
-              max !== undefined ? Math.min(max, Math.max(min, parsed)) : Math.max(min, parsed);
-            onChange(clamped);
-          }
-        }}
-        className={`no-spinner w-full min-w-0 bg-transparent font-mono font-semibold tabular-nums focus:outline-none ${inputTextColor} ${
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        value={displayValue}
+        onFocus={handleFocus}
+        onChange={handleChange}
+        onBlur={commitAndBlur}
+        onKeyDown={handleKeyDown}
+        className={`w-full min-w-0 bg-transparent font-mono font-semibold tabular-nums focus:outline-none ${inputTextColor} ${
           compact ? 'text-xs' : 'text-[13px]'
         } ${align === 'right' ? 'text-right' : 'text-left'}`}
       />
-      <span className="typing-caret shrink-0" aria-hidden="true" />
       {suffix && (
         <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 select-none shrink-0">
           {suffix}
