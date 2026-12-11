@@ -137,8 +137,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Consistent Dashboard Action Bar across all section filters */}
-      <div className="saas-card rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
-        <div className="text-xs text-slate-500 dark:text-slate-400">
+      <div className="saas-card rounded-xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0 text-xs text-slate-500 dark:text-slate-400">
           <span className="font-display font-semibold text-slate-900 dark:text-slate-100 text-sm mr-2">
             {SECTION_LABELS[sectionFilter]}
           </span>
@@ -252,17 +252,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div
               className={`${
                 showChart ? 'xl:col-span-5' : 'xl:col-span-12'
-              } saas-card rounded-xl p-5 sm:p-6 flex flex-col justify-between`}
+              } saas-card rounded-xl p-4 sm:p-6 flex flex-col justify-between`}
             >
               <div>
-                <div className="flex items-start justify-between gap-4">
-                  <div>
+                <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-4">
+                  <div className="min-w-0">
                     <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                       Balanço de Massa e Perdas Pós-Desossa
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       {summary.template.name} · Rendimento real de{' '}
-                      <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
+                      <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 tabular-nums whitespace-nowrap">
                         {formatPct(summary.totalYieldPercent)}
                       </span>
                     </p>
@@ -307,48 +307,51 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </div>
 
                   <div className="mt-5 divide-y divide-slate-100 dark:divide-slate-800/80 text-xs">
-                    <div className="flex items-center justify-between py-2.5">
-                      <span className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
-                        <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-500 inline-block" />
-                        Carne Limpa Aproveitável (Vitrine)
+                    <div className="flex items-start sm:items-center justify-between gap-3 py-2.5">
+                      <span className="flex items-start gap-2.5 min-w-0 text-slate-700 dark:text-slate-300 leading-snug">
+                        <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-500 inline-block shrink-0 mt-1" />
+                        <span className="min-w-0">Carne Limpa Aproveitável (Vitrine)</span>
                       </span>
-                      <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                        {formatKg(summary.remainingWeightKg)} (
-                        {formatPct(summary.totalYieldPercent)})
+                      <span className="shrink-0 flex flex-wrap justify-end items-baseline gap-x-1 text-right font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                        <span className="whitespace-nowrap">{formatKg(summary.remainingWeightKg)}</span>
+                        <span className="whitespace-nowrap">({formatPct(summary.totalYieldPercent)})</span>
                       </span>
                     </div>
 
                     {summary.boneLostKg > 0 && (
-                      <div className="flex items-center justify-between py-2.5">
-                        <span className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
-                          <span className="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-500 inline-block" />
-                          Ossos e Cartilagens (Desossa)
+                      <div className="flex items-start sm:items-center justify-between gap-3 py-2.5">
+                        <span className="flex items-start gap-2.5 min-w-0 text-slate-700 dark:text-slate-300 leading-snug">
+                          <span className="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-500 inline-block shrink-0 mt-1" />
+                          <span className="min-w-0">Ossos e Cartilagens (Desossa)</span>
                         </span>
-                        <span className="font-mono text-slate-700 dark:text-slate-300 tabular-nums">
-                          {formatKg(summary.boneLostKg)} ({formatPct(boneBarPct)})
+                        <span className="shrink-0 flex flex-wrap justify-end items-baseline gap-x-1 text-right font-mono text-slate-700 dark:text-slate-300 tabular-nums">
+                          <span className="whitespace-nowrap">{formatKg(summary.boneLostKg)}</span>
+                          <span className="whitespace-nowrap">({formatPct(boneBarPct)})</span>
                         </span>
                       </div>
                     )}
 
                     {summary.fatTrimLostKg > 0 && (
-                      <div className="flex items-center justify-between py-2.5">
-                        <span className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
-                          <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
-                          Sebo, Gordura Excedente e Refile
+                      <div className="flex items-start sm:items-center justify-between gap-3 py-2.5">
+                        <span className="flex items-start gap-2.5 min-w-0 text-slate-700 dark:text-slate-300 leading-snug">
+                          <span className="w-2 h-2 rounded-full bg-amber-500 inline-block shrink-0 mt-1" />
+                          <span className="min-w-0">Sebo, Gordura Excedente e Refile</span>
                         </span>
-                        <span className="font-mono text-slate-700 dark:text-slate-300 tabular-nums">
-                          {formatKg(summary.fatTrimLostKg)} ({formatPct(fatBarPct)})
+                        <span className="shrink-0 flex flex-wrap justify-end items-baseline gap-x-1 text-right font-mono text-slate-700 dark:text-slate-300 tabular-nums">
+                          <span className="whitespace-nowrap">{formatKg(summary.fatTrimLostKg)}</span>
+                          <span className="whitespace-nowrap">({formatPct(fatBarPct)})</span>
                         </span>
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between py-2.5">
-                      <span className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
-                        <span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />
-                        Quebra Técnica (Evaporação / Exsudação Vácuo)
+                    <div className="flex items-start sm:items-center justify-between gap-3 py-2.5">
+                      <span className="flex items-start gap-2.5 min-w-0 text-slate-700 dark:text-slate-300 leading-snug">
+                        <span className="w-2 h-2 rounded-full bg-rose-500 inline-block shrink-0 mt-1" />
+                        <span className="min-w-0">Quebra Técnica (Evaporação / Exsudação Vácuo)</span>
                       </span>
-                      <span className="font-mono text-slate-700 dark:text-slate-300 tabular-nums">
-                        {formatKg(summary.evaporationOrDripLostKg)} ({formatPct(evapBarPct)})
+                      <span className="shrink-0 flex flex-wrap justify-end items-baseline gap-x-1 text-right font-mono text-slate-700 dark:text-slate-300 tabular-nums">
+                        <span className="whitespace-nowrap">{formatKg(summary.evaporationOrDripLostKg)}</span>
+                        <span className="whitespace-nowrap">({formatPct(evapBarPct)})</span>
                       </span>
                     </div>
                   </div>
@@ -366,7 +369,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div
               className={`${
                 showLosses ? 'xl:col-span-7' : 'xl:col-span-12'
-              } saas-card rounded-xl p-5 sm:p-6 flex flex-col justify-between`}
+              } saas-card rounded-xl p-4 sm:p-6 flex flex-col justify-between`}
             >
               <div>
                 <div>
@@ -384,22 +387,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     const priceWidth = (cut.practicedPricePerKg / maxCutPrice) * 100;
                     return (
                       <div key={cut.cutId} className="space-y-1.5">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium text-slate-800 dark:text-slate-200 truncate pr-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 text-xs">
+                          <span className="font-medium text-slate-800 dark:text-slate-200 min-w-0 sm:truncate leading-snug">
                             {cut.name}{' '}
-                            <span className="font-mono text-slate-500 dark:text-slate-400 font-normal tabular-nums">
+                            <span className="font-mono text-slate-500 dark:text-slate-400 font-normal tabular-nums whitespace-nowrap">
                               · {formatKg(cut.remainingWeightKg)}
                             </span>
                           </span>
-                          <span className="font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0 tabular-nums">
-                            Custo {formatBRL(cut.allocatedCostPerKg)} →{' '}
-                            <strong className="text-slate-900 dark:text-slate-100">
-                              {formatBRL(cut.practicedPricePerKg)}/kg
-                            </strong>{' '}
-                            <span className="text-emerald-700 dark:text-emerald-400">
+                          <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 font-mono text-slate-600 dark:text-slate-300 sm:shrink-0 sm:justify-end tabular-nums">
+                            <span className="whitespace-nowrap">
+                              Custo {formatBRL(cut.allocatedCostPerKg)} →{' '}
+                              <strong className="text-slate-900 dark:text-slate-100">
+                                {formatBRL(cut.practicedPricePerKg)}/kg
+                              </strong>
+                            </span>
+                            <span className="text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
                               ({formatPct(cut.effectiveGrossMarginPercent)} MB)
                             </span>
-                          </span>
+                          </div>
                         </div>
                         <div className="h-2.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full relative overflow-hidden">
                           <div
@@ -417,21 +422,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-                <div className="flex items-center gap-4">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 bg-slate-800 dark:bg-slate-300 rounded-xs inline-block" />
+              <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 text-xs text-slate-500 dark:text-slate-400">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <span className="w-2.5 h-2.5 bg-slate-800 dark:bg-slate-300 rounded-xs inline-block shrink-0" />
                     Custo Real Pós-Perda
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 bg-red-700/85 dark:bg-red-500/80 rounded-xs inline-block" />
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <span className="w-2.5 h-2.5 bg-red-700/85 dark:bg-red-500/80 rounded-xs inline-block shrink-0" />
                     Preço Final Praticado (Vitrine)
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => onOpenStage(1)}
-                  className="font-medium text-slate-700 dark:text-slate-300 hover:text-red-700 dark:hover:text-red-400 transition-colors"
+                  className="font-medium text-slate-700 dark:text-slate-300 hover:text-red-700 dark:hover:text-red-400 whitespace-nowrap transition-colors"
                 >
                   Abrir etapas da precificação →
                 </button>
@@ -444,8 +449,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Active Kanban Batches Table */}
       {showBatches && (
         <div className="saas-card rounded-xl overflow-hidden">
-          <div className="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-4">
-            <div>
+          <div className="px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0">
               <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                 Lotes em Operação no Açougue ({batches.length})
               </h2>
@@ -473,7 +478,126 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile (< 768px): cartões individuais por lote sem rolagem horizontal */}
+          <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800/80">
+            {allBatchSummaries.map((item) => {
+              const isSelected = item.batch.id === summary.batch.id;
+              const kanbanMeta = KANBAN_STAGE_META[item.batch.stage as KanbanStage];
+
+              return (
+                <div
+                  key={item.batch.id}
+                  onClick={() => onSelectBatch(item.batch.id)}
+                  className={`px-4 py-3.5 space-y-2.5 cursor-pointer transition-colors ${
+                    isSelected
+                      ? 'bg-red-50/55 dark:bg-red-950/30'
+                      : 'hover:bg-slate-50/90 dark:hover:bg-slate-800/50'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[13px] font-semibold text-slate-900 dark:text-slate-100">
+                        {item.batch.title}
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">
+                        {item.batch.code} · {item.batch.supplier}
+                      </div>
+                      <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-1">
+                        {PROTEIN_LABELS[item.batch.protein]} ·{' '}
+                        {item.batch.mode === 'desossa' ? 'Desossa' : 'Caixaria'}
+                      </div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                        Lucro Líquido
+                      </div>
+                      <div className="mt-0.5 text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums whitespace-nowrap">
+                        {formatBRL(item.totalProjectedNetProfit)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
+                      <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                        Peso Entrada
+                      </div>
+                      <div className="mt-0.5 text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                        {formatKg(item.entryWeightKg)}
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
+                      <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                        Peso Restante
+                      </div>
+                      <div className="mt-0.5 text-xs font-mono font-medium text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
+                        {formatKg(item.remainingWeightKg)}
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
+                      <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                        Custo Nota
+                      </div>
+                      <div className="mt-0.5 text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
+                        {formatBRL(item.entryPricePerKg)}/kg
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
+                      <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                        Custo Real
+                      </div>
+                      <div className="mt-0.5 text-xs font-mono font-medium text-red-700 dark:text-red-400 tabular-nums whitespace-nowrap">
+                        {formatBRL(item.averageRealCostPerKg)}/kg
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-0.5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-[11px] text-slate-600 dark:text-slate-300 min-w-0">
+                      <span className="text-slate-500 dark:text-slate-400">Etapa Kanban:</span>{' '}
+                      <span className="font-medium text-slate-800 dark:text-slate-200">
+                        {kanbanMeta.step}. {kanbanMeta.title}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectBatch(item.batch.id);
+                        }}
+                        aria-pressed={isSelected}
+                        aria-label={`Selecionar lote ${item.batch.code}: ${item.batch.title}`}
+                        className={`h-7 px-2.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap ${
+                          isSelected
+                            ? 'text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800/80 font-semibold'
+                            : 'text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                        }`}
+                      >
+                        {isSelected ? 'Lote ativo' : 'Selecionar'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleExportPdf(item);
+                        }}
+                        aria-label={`Baixar relatório PDF de ${item.batch.title}`}
+                        className="h-7 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md hover:bg-slate-100 dark:hover:bg-slate-700 inline-flex items-center gap-1 transition-colors whitespace-nowrap"
+                      >
+                        <FileText className="w-3 h-3 text-red-700 dark:text-red-400" aria-hidden="true" />
+                        PDF
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop (>= 768px): tabela original de 9 colunas preservada */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50/80 dark:bg-slate-950/50 border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">

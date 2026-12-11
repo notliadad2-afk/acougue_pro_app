@@ -142,14 +142,14 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overscroll-none bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs"
     >
       <div
         style={{ boxShadow: 'var(--shadow-popover)' }}
-        className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
+        className="w-full max-w-lg max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
-          <div>
+        <div className="shrink-0 flex items-start sm:items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+          <div className="min-w-0">
             <h2
               id="new-batch-modal-title"
               className="font-display text-base font-semibold text-slate-900 dark:text-slate-100"
@@ -164,13 +164,14 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar janela"
-            className="h-8 w-8 inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="shrink-0 h-8 w-8 inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <span
@@ -250,7 +251,7 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
               htmlFor="modal-template-select"
               className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5"
             >
-              Modelo Técnico de Rendimento <span className="text-red-600">*</span>
+              Modelo Técnico de Rendimento <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <select
               id="modal-template-select"
@@ -272,7 +273,7 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
                 htmlFor="modal-batch-title"
                 className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5"
               >
-                Identificação do Lote <span className="text-red-600">*</span>
+                Identificação do Lote <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 id="modal-batch-title"
@@ -308,7 +309,7 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
                 htmlFor="modal-batch-weight"
                 className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5"
               >
-                Peso Entrada (kg) <span className="text-red-600">*</span>
+                Peso Entrada (kg) <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 id="modal-batch-weight"
@@ -338,7 +339,7 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
                 htmlFor="modal-batch-price"
                 className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5"
               >
-                Preço Nota (R$/kg) <span className="text-red-600">*</span>
+                Preço Nota (R$/kg) <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 id="modal-batch-price"
@@ -398,7 +399,9 @@ export const NewBatchModal: React.FC<NewBatchModalProps> = ({
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2.5">
+          </div>
+
+          <div className="shrink-0 px-5 sm:px-6 py-3.5 bg-slate-50/70 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}

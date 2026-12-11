@@ -2,6 +2,58 @@ import { RefObject, useEffect, useRef } from 'react';
 
 const activeDialogStack: symbol[] = [];
 
+interface SavedScrollLockStyles {
+  htmlOverflow: string;
+  htmlOverscrollBehavior: string;
+  bodyOverflow: string;
+  bodyOverscrollBehavior: string;
+  bodyPaddingRight: string;
+}
+
+let savedScrollLockStyles: SavedScrollLockStyles | null = null;
+
+function lockBackgroundScroll(): void {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+  if (savedScrollLockStyles !== null) return;
+
+  const html = document.documentElement;
+  const body = document.body;
+  const scrollbarWidth = Math.max(0, window.innerWidth - html.clientWidth);
+  const currentBodyPaddingRight = parseFloat(window.getComputedStyle(body).paddingRight) || 0;
+
+  savedScrollLockStyles = {
+    htmlOverflow: html.style.overflow,
+    htmlOverscrollBehavior: html.style.overscrollBehavior,
+    bodyOverflow: body.style.overflow,
+    bodyOverscrollBehavior: body.style.overscrollBehavior,
+    bodyPaddingRight: body.style.paddingRight,
+  };
+
+  html.style.overflow = 'hidden';
+  html.style.overscrollBehavior = 'none';
+  body.style.overflow = 'hidden';
+  body.style.overscrollBehavior = 'none';
+
+  if (scrollbarWidth > 0) {
+    body.style.paddingRight = `${currentBodyPaddingRight + scrollbarWidth}px`;
+  }
+}
+
+function unlockBackgroundScroll(): void {
+  if (typeof document === 'undefined' || savedScrollLockStyles === null) return;
+
+  const html = document.documentElement;
+  const body = document.body;
+
+  html.style.overflow = savedScrollLockStyles.htmlOverflow;
+  html.style.overscrollBehavior = savedScrollLockStyles.htmlOverscrollBehavior;
+  body.style.overflow = savedScrollLockStyles.bodyOverflow;
+  body.style.overscrollBehavior = savedScrollLockStyles.bodyOverscrollBehavior;
+  body.style.paddingRight = savedScrollLockStyles.bodyPaddingRight;
+
+  savedScrollLockStyles = null;
+}
+
 const FOCUSABLE_SELECTOR = [
   'a[href]',
   'button:not([disabled])',
@@ -63,6 +115,7 @@ export function useDialogFocusTrap({
     if (!activeDialogStack.includes(dialogId)) {
       activeDialogStack.push(dialogId);
     }
+    lockBackgroundScroll();
 
     const active = document.activeElement;
     if (active instanceof HTMLElement && !container.contains(active)) {
@@ -136,6 +189,10 @@ export function useDialogFocusTrap({
       const wasTopMost = idx !== -1 && idx === activeDialogStack.length - 1;
       if (idx !== -1) {
         activeDialogStack.splice(idx, 1);
+      }
+
+      if (activeDialogStack.length === 0) {
+        unlockBackgroundScroll();
       }
 
       if (restoreFocus && wasTopMost) {

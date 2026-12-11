@@ -374,16 +374,30 @@ export default function App() {
   };
 
   const handleCreateBatch = (newBatch: MeatBatch) => {
-    setBatches((prev) => [newBatch, ...prev]);
-    setActiveBatchId(newBatch.id);
+    const batchToAdd =
+      newBatch.stage === KanbanStage.VITRINE && !newBatch.finalizedAt
+        ? { ...newBatch, finalizedAt: new Date().toISOString() }
+        : newBatch;
+    setBatches((prev) => [batchToAdd, ...prev]);
+    setActiveBatchId(batchToAdd.id);
     setActiveTab('stages');
     setActiveStage(1);
-    showToast(`Lote ${newBatch.code} (${newBatch.title}) criado com sucesso.`, 'success');
+    showToast(`Lote ${batchToAdd.code} (${batchToAdd.title}) criado com sucesso.`, 'success');
   };
 
   const handleMoveKanbanStage = (batchId: string, nextStage: KanbanStage) => {
     setBatches((prev) =>
-      prev.map((b) => (b.id === batchId ? { ...b, stage: nextStage } : b))
+      prev.map((b) => {
+        if (b.id !== batchId || b.stage === nextStage) return b;
+        if (nextStage === KanbanStage.VITRINE) {
+          return {
+            ...b,
+            stage: nextStage,
+            finalizedAt: new Date().toISOString(),
+          };
+        }
+        return { ...b, stage: nextStage };
+      })
     );
   };
 
@@ -609,14 +623,14 @@ export default function App() {
               setPendingReplacement(null);
             }
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overscroll-none bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs"
         >
           <div
             style={{ boxShadow: 'var(--shadow-popover)' }}
-            className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
+            className="w-full max-w-md max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
           >
-            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
+            <div className="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 flex items-center justify-center shrink-0">
                   <AlertTriangle
                     className="w-4 h-4 text-amber-700 dark:text-amber-400"
@@ -634,13 +648,13 @@ export default function App() {
                 type="button"
                 onClick={() => setPendingReplacement(null)}
                 aria-label="Cancelar substituição"
-                className="h-8 w-8 inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="shrink-0 h-8 w-8 inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-5 space-y-3 text-xs">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-3 text-xs">
               <p
                 id="replace-batch-dialog-desc"
                 className="text-slate-600 dark:text-slate-300 leading-relaxed"
@@ -655,7 +669,7 @@ export default function App() {
               </ul>
             </div>
 
-            <div className="px-5 py-3.5 bg-slate-50/70 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2.5">
+            <div className="shrink-0 px-5 py-3.5 bg-slate-50/70 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-end gap-2.5">
               <button
                 ref={replaceCancelBtnRef}
                 type="button"
@@ -694,14 +708,14 @@ export default function App() {
               setPendingBatchSwitch(null);
             }
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overscroll-none bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs"
         >
           <div
             style={{ boxShadow: 'var(--shadow-popover)' }}
-            className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
+            className="w-full max-w-md max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
           >
-            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
+            <div className="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 flex items-center justify-center shrink-0">
                   <ArrowLeftRight
                     className="w-4 h-4 text-amber-700 dark:text-amber-400"
@@ -719,13 +733,13 @@ export default function App() {
                 type="button"
                 onClick={() => setPendingBatchSwitch(null)}
                 aria-label="Continuar no lote atual"
-                className="h-8 w-8 inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="shrink-0 h-8 w-8 inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-5 space-y-3 text-xs">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-3 text-xs">
               <p
                 id="switch-batch-dialog-desc"
                 className="text-slate-600 dark:text-slate-300 leading-relaxed"
@@ -756,7 +770,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="px-5 py-3.5 bg-slate-50/70 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2.5">
+            <div className="shrink-0 px-5 py-3.5 bg-slate-50/70 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-end gap-2.5">
               <button
                 ref={switchContinueBtnRef}
                 type="button"

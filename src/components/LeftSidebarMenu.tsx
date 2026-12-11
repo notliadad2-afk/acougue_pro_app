@@ -103,12 +103,16 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
   const [batchSelectorOpen, setBatchSelectorOpen] = useState(true);
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
   const [showScrollHint, setShowScrollHint] = useState(false);
+  const [showMobileScrollHint, setShowMobileScrollHint] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const collapseBtnRef = useRef<HTMLButtonElement | null>(null);
   const expandBtnRef = useRef<HTMLButtonElement | null>(null);
   const pendingDesktopFocusRef = useRef<'collapse' | 'expand' | null>(null);
   const mobileDrawerRef = useRef<HTMLElement | null>(null);
   const mobileDrawerCloseBtnRef = useRef<HTMLButtonElement | null>(null);
+  const mobileBatchSectionRef = useRef<HTMLDivElement | null>(null);
+  const mobileBatchPanelRef = useRef<HTMLDivElement | null>(null);
+  const mobileBatchToggleRef = useRef<HTMLButtonElement | null>(null);
 
   useDialogFocusTrap({
     isOpen: mobileOpen,
@@ -162,6 +166,76 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
     cutSearchQuery,
     batchSelectorOpen,
     desktopCollapsed,
+    batches.length,
+  ]);
+
+  const updateMobileScrollHint = useCallback(() => {
+    const el = mobileDrawerRef.current;
+    if (!mobileOpen || !el) {
+      setShowMobileScrollHint(false);
+      return;
+    }
+
+    const remaining = el.scrollHeight - el.scrollTop - el.clientHeight;
+    if (remaining <= 14) {
+      setShowMobileScrollHint(false);
+      return;
+    }
+
+    const drawerRect = el.getBoundingClientRect();
+    const controlsTarget = mobileBatchPanelRef.current ?? mobileBatchSectionRef.current;
+    if (controlsTarget && drawerRect.height > 0) {
+      const targetRect = controlsTarget.getBoundingClientRect();
+      if (targetRect.height > 0) {
+        const controlsBottomAccessible = targetRect.bottom <= drawerRect.bottom + 16;
+        const visibleHeight =
+          Math.min(targetRect.bottom, drawerRect.bottom) -
+          Math.max(targetRect.top, drawerRect.top);
+        const targetPinnedToTop =
+          targetRect.top <= drawerRect.top + 72 && visibleHeight >= targetRect.height * 0.85;
+
+        if (controlsBottomAccessible || targetPinnedToTop) {
+          setShowMobileScrollHint(false);
+          return;
+        }
+      }
+    }
+
+    setShowMobileScrollHint(true);
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    if (!mobileOpen) {
+      setShowMobileScrollHint(false);
+      return;
+    }
+
+    updateMobileScrollHint();
+    const rafId = window.requestAnimationFrame(() => updateMobileScrollHint());
+    const el = mobileDrawerRef.current;
+    const handleResize = () => updateMobileScrollHint();
+    window.addEventListener('resize', handleResize);
+
+    let observer: ResizeObserver | null = null;
+    if (el && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => updateMobileScrollHint());
+      observer.observe(el);
+      if (el.firstElementChild) {
+        observer.observe(el.firstElementChild);
+      }
+    }
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', handleResize);
+      observer?.disconnect();
+    };
+  }, [
+    mobileOpen,
+    updateMobileScrollHint,
+    activeTab,
+    cutSearchQuery,
+    batchSelectorOpen,
     batches.length,
   ]);
 
@@ -633,8 +707,12 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
       </nav>
 
       {/* Group 2: Proteína, Modalidade & Lote Ativo */}
-      <div className="p-2.5 bg-slate-50/40 dark:bg-slate-900/40">
+      <div
+        ref={isDesktopRail ? undefined : mobileBatchSectionRef}
+        className="p-2.5 bg-slate-50/40 dark:bg-slate-900/40"
+      >
         <button
+          ref={isDesktopRail ? undefined : mobileBatchToggleRef}
           type="button"
           onClick={() => setBatchSelectorOpen((v) => !v)}
           aria-expanded={batchSelectorOpen}
@@ -673,6 +751,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
 
         {batchSelectorOpen && (
           <div
+            ref={isDesktopRail ? undefined : mobileBatchPanelRef}
             id={isDesktopRail ? 'batch-selector-panel-desktop' : 'batch-selector-panel-mobile'}
             className="mt-2 px-1 space-y-2.5"
           >
@@ -869,7 +948,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                     behavior: 'smooth',
                   });
                 }}
-                className="pointer-events-auto h-7 px-3 rounded-full text-[11px] font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-sm hover:border-red-400 dark:hover:border-red-500 hover:text-red-700 dark:hover:text-red-400 inline-flex items-center gap-1 transition-colors"
+                className="pointer-events-auto h-7 px-2.5 rounded-lg text-[11px] font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-sm hover:border-red-400 dark:hover:border-red-500 hover:text-red-700 dark:hover:text-red-400 inline-flex items-center gap-1.5 transition-colors"
               >
                 <span>Controles do lote abaixo</span>
                 <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -894,25 +973,63 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
             aria-modal="true"
             aria-labelledby="mobile-drawer-title"
             tabIndex={-1}
-            className="relative z-50 w-76 max-w-[86vw] bg-slate-50 dark:bg-slate-950 h-full overflow-y-auto border-r border-slate-200 dark:border-slate-800 shadow-2xl p-3 space-y-3"
+            onScroll={updateMobileScrollHint}
+            className="relative z-50 w-76 max-w-[86vw] bg-slate-50 dark:bg-slate-950 h-full overflow-y-auto overscroll-contain border-r border-slate-200 dark:border-slate-800 shadow-2xl"
           >
-            <div className="px-2 py-1.5 flex items-center justify-between">
-              <span
-                id="mobile-drawer-title"
-                className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100"
-              >
-                Menu de Navegação
-              </span>
-              <button
-                ref={mobileDrawerCloseBtnRef}
-                type="button"
-                onClick={onCloseMobile}
-                className="h-8 px-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-lg transition-colors"
-              >
-                Fechar
-              </button>
+            <div className="p-3 space-y-3">
+              <div className="px-2 py-1.5 flex items-center justify-between">
+                <span
+                  id="mobile-drawer-title"
+                  className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100"
+                >
+                  Menu de Navegação
+                </span>
+                <button
+                  ref={mobileDrawerCloseBtnRef}
+                  type="button"
+                  onClick={onCloseMobile}
+                  className="h-8 px-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                >
+                  Fechar
+                </button>
+              </div>
+              {renderMenuContent(false)}
             </div>
-            {renderMenuContent(false)}
+
+            {showMobileScrollHint && (
+              <div className="pointer-events-none sticky inset-x-0 bottom-0 z-10 -mt-14 pt-4 pb-3 px-3 flex justify-center bg-gradient-to-t from-slate-50 via-slate-50/90 to-transparent dark:from-slate-950 dark:via-slate-950/90">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    const isKeyboardActivation = e.detail === 0;
+                    const drawer = mobileDrawerRef.current;
+                    const section = mobileBatchSectionRef.current;
+                    if (drawer && section) {
+                      const drawerRect = drawer.getBoundingClientRect();
+                      const sectionRect = section.getBoundingClientRect();
+                      const targetTop =
+                        drawer.scrollTop + (sectionRect.top - drawerRect.top) - 12;
+                      drawer.scrollTo({
+                        top: Math.max(0, targetTop),
+                        behavior: 'smooth',
+                      });
+                    } else {
+                      drawer?.scrollTo({
+                        top: drawer.scrollHeight,
+                        behavior: 'smooth',
+                      });
+                    }
+                    if (isKeyboardActivation) {
+                      mobileBatchToggleRef.current?.focus({ preventScroll: true });
+                    }
+                  }}
+                  className="pointer-events-auto h-7 px-2.5 rounded-lg text-[11px] font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-sm hover:border-red-400 dark:hover:border-red-500 hover:text-red-700 dark:hover:text-red-400 inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <span>Controles do lote abaixo</span>
+                  <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </aside>
         </div>
       )}

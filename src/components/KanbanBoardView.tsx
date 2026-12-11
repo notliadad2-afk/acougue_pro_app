@@ -127,8 +127,8 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Header & Search Toolbar */}
-      <div className="saas-card rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
-        <div>
+      <div className="saas-card rounded-xl px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
           <h1 className="font-display text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
             Quadro Kanban de Produção e Precificação
           </h1>
@@ -137,8 +137,8 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative">
+        <div className="w-full sm:w-auto flex flex-wrap items-center gap-2.5">
+          <div className="relative w-full sm:w-56 min-w-0">
             <Search
               className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
@@ -155,7 +155,7 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
                   setSearchTerm('');
                 }
               }}
-              className="h-9 pl-8.5 pr-9 text-xs bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700/80 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 w-56 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400 transition-colors"
+              className="w-full h-9 pl-8.5 pr-9 text-xs bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700/80 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400 transition-colors"
             />
             {searchTerm.length > 0 && (
               <button
@@ -474,14 +474,14 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
               setBatchPendingDelete(null);
             }
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overscroll-none bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs"
         >
           <div
             style={{ boxShadow: 'var(--shadow-popover)' }}
-            className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
+            className="w-full max-w-md max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
           >
-            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
+            <div className="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 flex items-center justify-center shrink-0">
                   <AlertTriangle
                     className="w-4 h-4 text-rose-700 dark:text-rose-400"
@@ -499,13 +499,13 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
                 type="button"
                 onClick={() => setBatchPendingDelete(null)}
                 aria-label="Cancelar exclusão"
-                className="h-8 w-8 inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="shrink-0 h-8 w-8 inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-5 space-y-3 text-xs">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-3 text-xs">
               <p
                 id="delete-batch-dialog-desc"
                 className="text-slate-600 dark:text-slate-300 leading-relaxed"
@@ -528,7 +528,7 @@ export const KanbanBoardView: React.FC<KanbanBoardViewProps> = ({
               </div>
             </div>
 
-            <div className="px-5 py-3.5 bg-slate-50/70 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2.5">
+            <div className="shrink-0 px-5 py-3.5 bg-slate-50/70 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-end gap-2.5">
               <button
                 ref={cancelDeleteBtnRef}
                 type="button"

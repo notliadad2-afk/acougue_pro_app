@@ -61,10 +61,11 @@ export const EditableNumberField: React.FC<EditableNumberFieldProps> = ({
   const [isFocused, setIsFocused] = useState(false);
   const [draft, setDraft] = useState(() => String(value));
 
-  const latestRef = useRef({ isFocused, draft, min, max, onChange });
-  latestRef.current = { isFocused, draft, min, max, onChange };
+  const latestRef = useRef({ isFocused, draft, value, min, max, onChange });
+  latestRef.current = { isFocused, draft, value, min, max, onChange };
   const committedOnBlurRef = useRef(false);
   const initialValueOnFocusRef = useRef(value);
+  const hasUserEditedRef = useRef(false);
 
   const clampValue = (num: number): number => {
     const lower = Math.max(min, num);
@@ -77,11 +78,12 @@ export const EditableNumberField: React.FC<EditableNumberFieldProps> = ({
       const {
         isFocused: focused,
         draft: currentDraft,
+        value: currentValue,
         min: currentMin,
         max: currentMax,
         onChange: emitChange,
       } = latestRef.current;
-      if (!focused || committedOnBlurRef.current) return;
+      if (!focused || committedOnBlurRef.current || !hasUserEditedRef.current) return;
       const trimmed = currentDraft.trim().replace(',', '.');
       if (trimmed === '' || trimmed === '-' || trimmed === '.' || trimmed === '-.') {
         return;
@@ -90,7 +92,9 @@ export const EditableNumberField: React.FC<EditableNumberFieldProps> = ({
       if (Number.isFinite(parsed)) {
         const lower = Math.max(currentMin, parsed);
         const clamped = currentMax !== undefined ? Math.min(currentMax, lower) : lower;
-        emitChange(clamped);
+        if (clamped !== currentValue) {
+          emitChange(clamped);
+        }
       }
     };
   }, []);
@@ -98,6 +102,7 @@ export const EditableNumberField: React.FC<EditableNumberFieldProps> = ({
   const handleFocus = () => {
     committedOnBlurRef.current = false;
     initialValueOnFocusRef.current = value;
+    hasUserEditedRef.current = false;
     setIsFocused(true);
     setDraft(String(value));
   };
@@ -109,6 +114,7 @@ export const EditableNumberField: React.FC<EditableNumberFieldProps> = ({
       return;
     }
 
+    hasUserEditedRef.current = true;
     setDraft(raw);
 
     if (isIncompleteDecimal(raw)) {
@@ -120,26 +126,29 @@ export const EditableNumberField: React.FC<EditableNumberFieldProps> = ({
       return;
     }
 
-    if (parsed >= min && (max === undefined || parsed <= max)) {
+    if (parsed >= min && (max === undefined || parsed <= max) && parsed !== value) {
       onChange(parsed);
     }
   };
 
   const commitAndBlur = () => {
     committedOnBlurRef.current = true;
+    if (!hasUserEditedRef.current) {
+      setDraft(String(value));
+      setIsFocused(false);
+      return;
+    }
+
     const raw = draft;
     const parsed = isIncompleteDecimal(raw) && !/[.,]$/.test(raw.trim())
       ? NaN
       : parseNumericInput(raw);
 
-    if (!Number.isFinite(parsed)) {
-      onChange(min);
-      setDraft(String(min));
-    } else {
-      const clamped = clampValue(parsed);
-      onChange(clamped);
-      setDraft(String(clamped));
+    const nextValue = !Number.isFinite(parsed) ? min : clampValue(parsed);
+    if (nextValue !== value) {
+      onChange(nextValue);
     }
+    setDraft(String(nextValue));
     setIsFocused(false);
   };
 
@@ -148,6 +157,7 @@ export const EditableNumberField: React.FC<EditableNumberFieldProps> = ({
       e.preventDefault();
       e.stopPropagation();
       const initialValue = initialValueOnFocusRef.current;
+      hasUserEditedRef.current = false;
       setDraft(String(initialValue));
       if (value !== initialValue) {
         onChange(initialValue);
@@ -163,6 +173,7 @@ export const EditableNumberField: React.FC<EditableNumberFieldProps> = ({
 
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();
+      hasUserEditedRef.current = true;
       const parsed = parseNumericInput(draft);
       const base = Number.isFinite(parsed) ? parsed : value;
       const delta = e.key === 'ArrowUp' ? step : -step;
@@ -170,7 +181,9 @@ export const EditableNumberField: React.FC<EditableNumberFieldProps> = ({
       const stepped = Number((base + delta).toFixed(precision));
       const clamped = clampValue(stepped);
       setDraft(String(clamped));
-      onChange(clamped);
+      if (clamped !== value) {
+        onChange(clamped);
+      }
     }
   };
 

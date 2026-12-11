@@ -99,14 +99,55 @@ const CustomTrendTooltip: React.FC<{
   );
 };
 
+const MAX_TREND_BATCHES = 5;
+
+function parseFinalizedAtMs(finalizedAt?: string): number | null {
+  if (typeof finalizedAt !== 'string' || finalizedAt.trim() === '') {
+    return null;
+  }
+  const timestamp = Date.parse(finalizedAt);
+  return Number.isFinite(timestamp) ? timestamp : null;
+}
+
+export function selectTrendBatches(batches: MeatBatch[]): MeatBatch[] {
+  const finalizedBatches = batches.filter((b) => b.stage === KanbanStage.VITRINE);
+
+  const datedBatches: Array<{
+    batch: MeatBatch;
+    finalizedMs: number;
+    originalIndex: number;
+  }> = [];
+  const historicalWithoutDate: MeatBatch[] = [];
+
+  finalizedBatches.forEach((batch, originalIndex) => {
+    const finalizedMs = parseFinalizedAtMs(batch.finalizedAt);
+    if (finalizedMs !== null) {
+      datedBatches.push({ batch, finalizedMs, originalIndex });
+    } else {
+      historicalWithoutDate.push(batch);
+    }
+  });
+
+  const recentDatedAsc = [...datedBatches]
+    .sort((a, b) => b.finalizedMs - a.finalizedMs || a.originalIndex - b.originalIndex)
+    .slice(0, MAX_TREND_BATCHES)
+    .sort((a, b) => a.finalizedMs - b.finalizedMs || a.originalIndex - b.originalIndex)
+    .map((entry) => entry.batch);
+
+  const remainingSlots = MAX_TREND_BATCHES - recentDatedAsc.length;
+  const legacyFill =
+    remainingSlots > 0 ? historicalWithoutDate.slice(-remainingSlots) : [];
+
+  return [...legacyFill, ...recentDatedAsc];
+}
+
 export const FinalizedTrendChart: React.FC<FinalizedTrendChartProps> = ({
   batches,
   isDark = false,
   onSelectBatch,
   onOpenKanban,
 }) => {
-  const finalizedBatches = batches.filter((b) => b.stage === KanbanStage.VITRINE);
-  const lastFive = finalizedBatches.slice(-5);
+  const lastFive = selectTrendBatches(batches);
 
   let runningRevenue = 0;
   let runningGrossProfit = 0;
@@ -155,7 +196,7 @@ export const FinalizedTrendChart: React.FC<FinalizedTrendChartProps> = ({
   const dotBgStroke = isDark ? '#0d1424' : '#ffffff';
 
   return (
-    <div className="saas-card rounded-xl p-5 sm:p-6">
+    <div className="saas-card rounded-xl p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800/80">
         <div>
           <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -170,7 +211,7 @@ export const FinalizedTrendChart: React.FC<FinalizedTrendChartProps> = ({
         </div>
 
         {chartData.length > 0 && (
-          <div className="flex flex-wrap items-center gap-6 text-xs">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs">
             <div>
               <span className="block text-[11px] text-slate-500 dark:text-slate-400">
                 Rendimento Médio

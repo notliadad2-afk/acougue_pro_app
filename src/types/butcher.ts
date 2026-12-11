@@ -84,6 +84,7 @@ export interface MeatBatch {
   entryPricePerKg: number;
   stage: KanbanStage;
   createdAt: string;
+  finalizedAt?: string;
   costSettings: StoreCostSettings;
   cutOverrides: BatchOverrideMap;
 }

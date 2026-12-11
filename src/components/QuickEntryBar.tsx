@@ -1,5 +1,5 @@
 import React from 'react';
-import { RotateCcw } from 'lucide-react';
+import { Pencil, RotateCcw } from 'lucide-react';
 import {
   MEAT_TEMPLATES,
   MODE_LABELS,
@@ -75,8 +75,11 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-            <span className="typing-caret" aria-hidden="true" />
-            <span>Campos com cursor são editáveis</span>
+            <Pencil
+              className="w-3 h-3 text-red-600/75 dark:text-red-400/85 shrink-0"
+              aria-hidden="true"
+            />
+            <span>Campos com ícone de lápis são editáveis</span>
           </div>
 
           {hasCustomOverrides && (
@@ -129,7 +132,7 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
             ariaLabel="Peso de entrada em kg"
             value={activeBatch.entryWeightKg}
             onChange={(v) => onUpdateBatch({ entryWeightKg: Math.max(0.1, v) })}
-            min={0.5}
+            min={0.1}
             step={0.5}
             suffix="kg"
             className="w-full"
@@ -150,7 +153,7 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
             ariaLabel="Preço pago na nota em reais por kg"
             value={activeBatch.entryPricePerKg}
             onChange={(v) => onUpdateBatch({ entryPricePerKg: Math.max(0.1, v) })}
-            min={0.5}
+            min={0.1}
             step={0.1}
             prefix="R$"
             className="w-full"
@@ -217,44 +220,50 @@ export const QuickEntryBar: React.FC<QuickEntryBarProps> = ({
       </div>
 
       {/* Live Automatic Result Strip */}
-      <div className="bg-slate-50/75 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/70 dark:divide-slate-800/80 text-xs">
-        <div className="px-5 py-3">
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+      <div className="bg-slate-50/75 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 text-xs">
+        <div className="min-w-0 px-4 sm:px-5 py-3">
+          <span className="block text-[11px] font-medium leading-snug text-slate-500 dark:text-slate-400">
             Investimento Total
           </span>
-          <div className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 mt-0.5 tabular-nums">
+          <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
             {formatBRL(summary.totalInvestment)}
           </div>
         </div>
-        <div className="px-5 py-3">
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+        <div className="min-w-0 px-4 sm:px-5 py-3 border-l border-slate-200/70 dark:border-slate-800/80">
+          <span className="block text-[11px] font-medium leading-snug text-slate-500 dark:text-slate-400">
             Peso Restante Aproveitável
           </span>
-          <div className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 mt-0.5 tabular-nums">
-            {formatKg(summary.remainingWeightKg)}{' '}
-            <span className="text-amber-700 dark:text-amber-400 font-normal">
+          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 font-mono tabular-nums">
+            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+              {formatKg(summary.remainingWeightKg)}
+            </span>
+            <span className="text-xs text-amber-700 dark:text-amber-400 font-normal whitespace-nowrap">
               (-{formatPct(summary.totalLossPercent)})
             </span>
           </div>
         </div>
-        <div className="px-5 py-3">
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+        <div className="min-w-0 px-4 sm:px-5 py-3 border-t border-slate-200/70 dark:border-slate-800/80 sm:border-t-0 sm:border-l">
+          <span className="block text-[11px] font-medium leading-snug text-slate-500 dark:text-slate-400">
             Custo Real Pós-Perda
           </span>
-          <div className="font-mono text-sm font-semibold text-red-700 dark:text-red-400 mt-0.5 tabular-nums">
-            {formatBRL(summary.averageRealCostPerKg)}/kg{' '}
-            <span className="text-slate-500 dark:text-slate-400 font-normal">
+          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 font-mono tabular-nums">
+            <span className="text-sm font-semibold text-red-700 dark:text-red-400 whitespace-nowrap">
+              {formatBRL(summary.averageRealCostPerKg)}/kg
+            </span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-normal whitespace-nowrap">
               (+{formatPct(summary.costIncreasePercentDueToLoss)})
             </span>
           </div>
         </div>
-        <div className="px-5 py-3">
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+        <div className="min-w-0 px-4 sm:px-5 py-3 border-t border-l border-slate-200/70 dark:border-slate-800/80 sm:border-t-0">
+          <span className="block text-[11px] font-medium leading-snug text-slate-500 dark:text-slate-400">
             Lucro Líquido Projetado
           </span>
-          <div className="font-mono text-sm font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5 tabular-nums">
-            {formatBRL(summary.totalProjectedNetProfit)}{' '}
-            <span className="text-slate-500 dark:text-slate-400 font-normal">
+          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 font-mono tabular-nums">
+            <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+              {formatBRL(summary.totalProjectedNetProfit)}
+            </span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-normal whitespace-nowrap">
               ({formatPct(summary.averageNetMarginPercent)})
             </span>
           </div>
