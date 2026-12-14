@@ -136,19 +136,22 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
       {/* Stage Context & Step Bar */}
       <div className="saas-card rounded-xl overflow-hidden">
         <div className="px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0 text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-display font-semibold text-slate-900 dark:text-slate-100 text-sm mr-2">
+          <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--text-muted)]">
+            <span className="font-display font-semibold text-zinc-950 dark:text-zinc-50 text-sm">
               {summary.template.name}
             </span>
+            <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">
+              ·
+            </span>
             <span>{PROTEIN_LABELS[summary.batch.protein]}</span>
-            <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
-              {' '}·{' '}
+            <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">
+              ·
             </span>
             <span>{MODE_LABELS[summary.batch.mode]}</span>
-            <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
-              {' '}·{' '}
+            <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">
+              ·
             </span>
-            <span className="font-mono text-[11px] text-slate-700 dark:text-slate-300">
+            <span className="font-mono text-[11px] font-medium px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] border border-[var(--border-hairline)] text-zinc-700 dark:text-zinc-300 tabular-nums">
               {summary.batch.code}
             </span>
           </div>
@@ -158,7 +161,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
               <button
                 type="button"
                 onClick={onResetOverrides}
-                className="h-8 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                className="h-8 px-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-[var(--surface-subtle)] border border-[var(--border-default)] rounded-lg shadow-2xs hover:bg-[var(--surface-subtle)] dark:hover:bg-[var(--surface-hover)] hover:border-[var(--border-strong)] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 Resetar Ajustes
@@ -174,15 +177,15 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                   onNotify?.('Não foi possível gerar o relatório PDF.', 'error');
                 }
               }}
-              className="h-8 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+              className="h-8 px-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-[var(--surface-subtle)] border border-[var(--border-default)] rounded-lg shadow-2xs hover:bg-[var(--surface-subtle)] dark:hover:bg-[var(--surface-hover)] hover:border-[var(--border-strong)] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
             >
-              <FileText className="w-3.5 h-3.5 text-red-700 dark:text-red-400" aria-hidden="true" />
+              <FileText className="w-3.5 h-3.5 text-[var(--accent-brand)] dark:text-rose-400" aria-hidden="true" />
               Baixar PDF
             </button>
             <button
               type="button"
               onClick={handleExportCSV}
-              className="h-8 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+              className="h-8 px-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-[var(--surface-subtle)] border border-[var(--border-default)] rounded-lg shadow-2xs hover:bg-[var(--surface-subtle)] dark:hover:bg-[var(--surface-hover)] hover:border-[var(--border-strong)] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               Exportar CSV
@@ -191,7 +194,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectStage((activeStage - 1) as PricingStageTab)}
-                className="h-8 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1 whitespace-nowrap transition-colors"
+                className="h-8 px-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-[var(--surface-subtle)] border border-[var(--border-default)] rounded-lg shadow-2xs hover:bg-[var(--surface-subtle)] dark:hover:bg-[var(--surface-hover)] hover:border-[var(--border-strong)] inline-flex items-center gap-1 whitespace-nowrap transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 Anterior
@@ -201,7 +204,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectStage((activeStage + 1) as PricingStageTab)}
-                className="h-8 px-3 text-xs font-semibold text-white bg-red-700 dark:bg-red-600 rounded-lg hover:bg-red-800 dark:hover:bg-red-500 inline-flex items-center gap-1 whitespace-nowrap transition-colors"
+                className="h-8 px-3 text-xs font-semibold text-white bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] rounded-lg shadow-2xs inline-flex items-center gap-1 whitespace-nowrap transition-colors"
               >
                 Próxima Etapa
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -213,45 +216,66 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
         {/* Interactive 5-Stage Progress Switcher */}
         <nav
           aria-label="Etapas da precificação"
-          className="px-4 sm:px-6 py-2 bg-slate-50/75 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-1.5 overflow-x-auto"
+          className="px-4 sm:px-6 py-2.5 bg-[var(--surface-subtle)]/75 border-t border-[var(--border-hairline)] flex items-center gap-1.5 overflow-x-auto"
         >
           {STAGE_PILL_LABELS.map((step) => {
             const isCurrent = activeStage === step.id;
+            const isCompleted = step.id < activeStage;
             return (
               <button
                 key={step.id}
                 type="button"
                 aria-current={isCurrent ? 'step' : undefined}
                 onClick={() => onSelectStage(step.id)}
-                className={`h-7 px-3 text-xs font-medium rounded-md whitespace-nowrap shrink-0 transition-all ${
+                className={`h-7 px-3 text-xs rounded-md whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-all ${
                   isCurrent
-                    ? 'bg-white dark:bg-slate-800 text-red-700 dark:text-red-400 font-semibold shadow-2xs ring-1 ring-slate-200 dark:ring-slate-700'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-white/60 dark:hover:bg-slate-800/50'
+                    ? 'bg-[var(--surface-card)] text-zinc-950 dark:text-zinc-50 font-semibold shadow-2xs ring-1 ring-[var(--border-default)]'
+                    : isCompleted
+                      ? 'text-zinc-700 dark:text-zinc-300 font-medium hover:text-zinc-950 dark:hover:text-zinc-50 hover:bg-[var(--surface-card)]/65'
+                      : 'text-[var(--text-muted)] font-medium hover:text-zinc-950 dark:hover:text-zinc-50 hover:bg-[var(--surface-card)]/65'
                 }`}
               >
-                {step.short}
+                <span
+                  aria-hidden="true"
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors ${
+                    isCurrent
+                      ? 'bg-[var(--accent-brand)]'
+                      : isCompleted
+                        ? 'bg-emerald-600 dark:bg-emerald-400'
+                        : 'bg-zinc-300 dark:bg-zinc-700'
+                  }`}
+                />
+                <span>{step.short}</span>
               </button>
             );
           })}
         </nav>
+
+        {/* Subtle 5-stage progress bar */}
+        <div className="h-0.5 w-full bg-[var(--border-hairline)]" aria-hidden="true">
+          <div
+            className="h-full bg-[var(--accent-brand)] transition-all duration-200"
+            style={{ width: `${(activeStage / 5) * 100}%` }}
+          />
+        </div>
       </div>
 
       {/* Active Cut Search Filter Banner */}
       {isSearchActive && (
-        <div className="bg-amber-50/80 dark:bg-amber-950/35 border border-amber-200/90 dark:border-amber-800/70 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors">
-          <div className="flex items-center gap-2 text-xs text-slate-800 dark:text-amber-100">
+        <div className="bg-amber-500/8 dark:bg-amber-500/10 border border-amber-500/25 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors">
+          <div className="flex items-center gap-2 text-xs text-zinc-800 dark:text-amber-100">
             <Search className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" aria-hidden="true" />
             <span>
               Filtro ativo: <strong>"{cutSearchQuery}"</strong> · Exibindo{' '}
-              <strong className="font-mono">{displayedCuts.length}</strong> de{' '}
-              <strong className="font-mono">{summary.cuts.length}</strong> cortes de{' '}
+              <strong className="font-mono tabular-nums">{displayedCuts.length}</strong> de{' '}
+              <strong className="font-mono tabular-nums">{summary.cuts.length}</strong> cortes de{' '}
               <strong>{summary.template.name}</strong>
             </span>
           </div>
           <button
             type="button"
             onClick={onClearCutSearch}
-            className="h-7 px-2.5 text-xs font-medium text-slate-800 dark:text-amber-100 bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 rounded-md hover:bg-amber-100/60 dark:hover:bg-amber-900/50 inline-flex items-center gap-1 transition-colors"
+            className="h-7 px-2.5 text-xs font-medium text-zinc-800 dark:text-zinc-100 bg-[var(--surface-card)] border border-[var(--border-default)] rounded-md shadow-2xs hover:bg-[var(--surface-subtle)] hover:border-[var(--border-strong)] inline-flex items-center gap-1 transition-colors"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
             Mostrar todos os cortes
@@ -265,8 +289,8 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
           role="status"
           className={`rounded-xl px-4 py-3 border flex flex-wrap items-center justify-between gap-3 transition-colors ${
             hasCriticalAlert
-              ? 'bg-rose-50/85 dark:bg-rose-950/45 border-rose-200 dark:border-rose-800/80 text-rose-900 dark:text-rose-100'
-              : 'bg-amber-50/85 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/80 text-amber-900 dark:text-amber-100'
+              ? 'bg-rose-500/8 dark:bg-rose-500/12 border-rose-500/30 text-zinc-950 dark:text-rose-100'
+              : 'bg-amber-500/8 dark:bg-amber-500/10 border-amber-500/30 text-zinc-950 dark:text-amber-100'
           }`}
         >
           <div className="flex items-start gap-2.5 text-xs">
@@ -287,8 +311,8 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
               <div
                 className={`mt-0.5 ${
                   hasCriticalAlert
-                    ? 'text-rose-800/85 dark:text-rose-200/90'
-                    : 'text-amber-800/85 dark:text-amber-200/90'
+                    ? 'text-rose-800/90 dark:text-rose-200/90'
+                    : 'text-amber-800/90 dark:text-amber-200/90'
                 }`}
               >
                 {alertedCuts
@@ -304,10 +328,10 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
             <button
               type="button"
               onClick={() => onSelectStage(4)}
-              className={`h-8 px-3 text-xs font-medium bg-white dark:bg-slate-900 rounded-lg border transition-colors shrink-0 ${
+              className={`h-8 px-3 text-xs font-medium bg-[var(--surface-card)] rounded-lg border shadow-2xs transition-colors shrink-0 ${
                 hasCriticalAlert
-                  ? 'border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200 hover:bg-rose-100/60 dark:hover:bg-rose-900/50'
-                  : 'border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 hover:bg-amber-100/60 dark:hover:bg-amber-900/50'
+                  ? 'border-rose-500/35 text-rose-800 dark:text-rose-200 hover:bg-rose-500/10'
+                  : 'border-amber-500/35 text-amber-900 dark:text-amber-200 hover:bg-amber-500/10'
               }`}
             >
               Revisar Margens (Etapa 04)
@@ -319,13 +343,13 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
       {/* Empty Search Fallback inside Pricing Stages */}
       {isSearchActive && displayedCuts.length === 0 && (
         <div className="saas-card rounded-xl p-6 space-y-3">
-          <p className="text-sm text-slate-700 dark:text-slate-300">
-            O corte <strong className="text-slate-900 dark:text-slate-100">"{cutSearchQuery}"</strong> não faz parte de{' '}
-            <strong className="text-slate-900 dark:text-slate-100">{summary.template.name}</strong>.
+          <p className="text-sm text-[var(--text-secondary)]">
+            O corte <strong className="font-semibold text-zinc-950 dark:text-zinc-50">"{cutSearchQuery}"</strong> não faz parte de{' '}
+            <strong className="font-semibold text-zinc-950 dark:text-zinc-50">{summary.template.name}</strong>.
           </p>
           {fallbackTemplateMatches.length > 0 && (
             <div className="space-y-2">
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <div className="text-xs font-medium text-[var(--text-muted)]">
                 Peças que possuem esse corte (clique para carregar):
               </div>
               <div className="flex flex-wrap gap-2">
@@ -334,7 +358,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                     key={tpl.id}
                     type="button"
                     onClick={() => onSelectTemplateFromSearch(tpl.id)}
-                    className="h-8 px-3 text-xs font-medium text-white bg-red-700 dark:bg-red-600 hover:bg-red-800 dark:hover:bg-red-500 rounded-lg transition-colors"
+                    className="h-8 px-3 text-xs font-semibold text-white bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] rounded-lg shadow-2xs transition-colors"
                   >
                     {tpl.name} ({PROTEIN_LABELS[tpl.protein]})
                   </button>
@@ -348,78 +372,78 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
       {/* Stage 1: Entrada */}
       {activeStage === 1 && (!isSearchActive || displayedCuts.length > 0) && (
         <div className="saas-card rounded-xl overflow-hidden">
-          <div className="px-4 sm:px-6 py-5 border-b border-slate-100 dark:border-slate-800/80">
-            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+          <div className="px-4 sm:px-6 py-5 border-b border-[var(--border-hairline)]">
+            <h2 className="font-display text-[15px] sm:text-base font-semibold tracking-[-0.015em] text-zinc-950 dark:text-zinc-50">
               Etapa 01 · Preço de Entrada e Composição do Lote Bruto
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-[var(--text-muted)] mt-1">
               Valores brutos da nota fiscal antes da aplicação das perdas de desossa ou limpeza do vácuo. Para alterar o peso ou preço da nota, digite nos campos acima.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800/80 bg-slate-50/60 dark:bg-slate-950/40 border-b border-slate-100 dark:border-slate-800/80">
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] bg-[var(--surface-subtle)]/55 border-b border-[var(--border-hairline)]">
             <div className="px-4 sm:px-6 py-4">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Peso Bruto de Entrada</div>
-              <div className="mt-1 font-mono text-xl font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
+              <div className="text-xs font-medium text-[var(--text-muted)]">Peso Bruto de Entrada</div>
+              <div className="mt-1 font-mono text-xl font-bold text-zinc-950 dark:text-zinc-50 whitespace-nowrap tabular-nums">
                 {formatKg(summary.entryWeightKg)}
               </div>
             </div>
             <div className="px-4 sm:px-6 py-4">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Preço Pago na Nota</div>
-              <div className="mt-1 font-mono text-xl font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
+              <div className="text-xs font-medium text-[var(--text-muted)]">Preço Pago na Nota</div>
+              <div className="mt-1 font-mono text-xl font-bold text-zinc-950 dark:text-zinc-50 whitespace-nowrap tabular-nums">
                 {formatBRL(summary.entryPricePerKg)}/kg
               </div>
             </div>
             <div className="px-4 sm:px-6 py-4">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Valor Total da Nota (Investimento)</div>
-              <div className="mt-1 font-mono text-xl font-bold text-red-700 dark:text-red-400 whitespace-nowrap tabular-nums">
+              <div className="text-xs font-medium text-[var(--text-muted)]">Valor Total da Nota (Investimento)</div>
+              <div className="mt-1 font-mono text-xl font-bold text-[var(--accent-brand)] dark:text-rose-400 whitespace-nowrap tabular-nums">
                 {formatBRL(summary.totalInvestment)}
               </div>
             </div>
           </div>
 
           {/* Mobile (< 768px): cartões por corte */}
-          <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800/80">
+          <div className="md:hidden divide-y divide-[var(--border-hairline)]">
             {displayedCuts.map((cut) => (
               <div
                 key={cut.cutId}
-                className={`px-4 py-3 space-y-2.5 ${
-                  isSearchActive ? 'bg-amber-50/40 dark:bg-amber-950/25' : ''
+                className={`px-4 py-3.5 space-y-2.5 ${
+                  isSearchActive ? 'bg-amber-500/8 dark:bg-amber-500/10' : ''
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="text-[13px] font-semibold text-slate-900 dark:text-slate-100">
+                    <div className="text-[13px] font-semibold text-zinc-950 dark:text-zinc-50">
                       {cut.name}
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
                       {CATEGORY_LABEL[cut.category]}
                     </div>
                   </div>
                   <div className="shrink-0 text-right">
-                    <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                    <div className="text-[11px] font-medium text-[var(--text-muted)]">
                       Participação Esperada
                     </div>
-                    <div className="text-xs font-mono font-semibold text-slate-800 dark:text-slate-200 tabular-nums whitespace-nowrap">
+                    <div className="text-xs font-mono font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums whitespace-nowrap">
                       {formatPct(cut.yieldPercent)}
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
-                    <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                <div className="grid grid-cols-2 gap-px bg-[var(--border-hairline)] rounded-lg overflow-hidden border border-[var(--border-hairline)]">
+                  <div className="bg-[var(--surface-subtle)]/75 px-3 py-2 min-w-0">
+                    <div className="text-[11px] font-medium text-[var(--text-muted)]">
                       Preço Nota Referência
                     </div>
-                    <div className="mt-0.5 text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                    <div className="mt-0.5 text-xs font-mono text-zinc-700 dark:text-zinc-300 tabular-nums whitespace-nowrap">
                       {formatBRL(summary.entryPricePerKg)}/kg
                     </div>
                   </div>
-                  <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
-                    <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                  <div className="bg-[var(--surface-subtle)]/75 px-3 py-2 min-w-0">
+                    <div className="text-[11px] font-medium text-[var(--text-muted)]">
                       Custo Alocado no Lote
                     </div>
-                    <div className="mt-0.5 text-xs font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
+                    <div className="mt-0.5 text-xs font-mono font-semibold text-zinc-950 dark:text-zinc-50 tabular-nums whitespace-nowrap">
                       {formatBRL(cut.allocatedTotalCost)}
                     </div>
                   </div>
@@ -432,7 +456,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 dark:bg-slate-950/50 border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <tr className="bg-[var(--surface-subtle)]/75 border-b border-[var(--border-hairline)] text-[11px] font-semibold text-[var(--text-muted)]">
                   <th className="py-2.5 pl-6 pr-4">Corte Previsto</th>
                   <th className="py-2.5 px-3">Categoria</th>
                   <th className="py-2.5 px-3 text-right">Participação Esperada (%)</th>
@@ -440,29 +464,29 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                   <th className="py-2.5 pl-3 pr-6 text-right">Custo Alocado no Lote</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-[13px]">
+              <tbody className="divide-y divide-[var(--border-hairline)] text-[13px]">
                 {displayedCuts.map((cut) => (
                   <tr
                     key={cut.cutId}
                     className={
                       isSearchActive
-                        ? 'bg-amber-50/40 dark:bg-amber-950/25 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors'
-                        : 'hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors'
+                        ? 'bg-amber-500/8 dark:bg-amber-500/10 hover:bg-amber-500/14 transition-colors'
+                        : 'hover:bg-[var(--surface-subtle)]/65 transition-colors'
                     }
                   >
-                    <td className="py-2.5 pl-6 pr-4 font-medium text-slate-900 dark:text-slate-100">
+                    <td className="py-2.5 pl-6 pr-4 font-medium text-zinc-950 dark:text-zinc-50">
                       {cut.name}
                     </td>
-                    <td className="py-2.5 px-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-xs text-[var(--text-muted)] whitespace-nowrap">
                       {CATEGORY_LABEL[cut.category]}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap tabular-nums">
+                    <td className="py-2.5 px-3 text-right font-mono text-zinc-800 dark:text-zinc-200 whitespace-nowrap tabular-nums">
                       {formatPct(cut.yieldPercent)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+                    <td className="py-2.5 px-3 text-right font-mono text-[var(--text-muted)] whitespace-nowrap tabular-nums">
                       {formatBRL(summary.entryPricePerKg)}/kg
                     </td>
-                    <td className="py-2.5 pl-3 pr-6 text-right font-mono font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
+                    <td className="py-2.5 pl-3 pr-6 text-right font-mono font-medium text-zinc-950 dark:text-zinc-50 whitespace-nowrap tabular-nums">
                       {formatBRL(cut.allocatedTotalCost)}
                     </td>
                   </tr>
@@ -476,11 +500,11 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
       {/* Stage 2: Perdas e Rendimento */}
       {activeStage === 2 && (!isSearchActive || displayedCuts.length > 0) && (
         <div className="saas-card rounded-xl overflow-hidden">
-          <div className="px-4 sm:px-6 py-5 border-b border-slate-100 dark:border-slate-800/80">
-            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+          <div className="px-4 sm:px-6 py-5 border-b border-[var(--border-hairline)]">
+            <h2 className="font-display text-[15px] sm:text-base font-semibold tracking-[-0.015em] text-zinc-950 dark:text-zinc-50">
               Etapa 02 · Perdas Pós-Desossa, Limpeza de Caixaria e Peso Restante
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-[var(--text-muted)] mt-1">
               Desconta automaticamente ossos, sebo, aparas descartadas e exsudação do vácuo para apurar o custo real do quilo vendável. Ajuste o rendimento (%) diretamente na coluna editável.
             </p>
           </div>
@@ -488,10 +512,10 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
           {hasYieldOverflow && (
             <div
               role="status"
-              className="px-4 sm:px-6 py-3 bg-amber-50/90 dark:bg-amber-950/45 border-b border-amber-200 dark:border-amber-800/80 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-100"
+              className="px-4 sm:px-6 py-3 bg-amber-500/10 border-b border-amber-500/25 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-100"
             >
               <AlertTriangle
-                className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5"
+                className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
                 aria-hidden="true"
               />
               <div>
@@ -507,37 +531,37 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800/80 bg-slate-50/60 dark:bg-slate-950/40 border-b border-slate-100 dark:border-slate-800/80">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] bg-[var(--surface-subtle)]/55 border-b border-[var(--border-hairline)]">
             <div className="px-4 sm:px-6 py-4">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Rendimento Aproveitável</div>
+              <div className="text-xs font-medium text-[var(--text-muted)]">Rendimento Aproveitável</div>
               <div className="mt-1 font-mono text-xl font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap tabular-nums">
                 {formatPct(summary.totalYieldPercent)}
               </div>
-              <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5 whitespace-nowrap tabular-nums">
+              <div className="text-xs font-mono text-[var(--text-muted)] mt-0.5 whitespace-nowrap tabular-nums">
                 {formatKg(summary.remainingWeightKg)} para vitrine
               </div>
             </div>
             <div className="px-4 sm:px-6 py-4">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Perda / Quebra Total</div>
+              <div className="text-xs font-medium text-[var(--text-muted)]">Perda / Quebra Total</div>
               <div className="mt-1 font-mono text-xl font-bold text-amber-700 dark:text-amber-400 whitespace-nowrap tabular-nums">
                 {formatKg(summary.totalLostWeightKg)}
               </div>
-              <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5 whitespace-nowrap tabular-nums">
+              <div className="text-xs font-mono text-[var(--text-muted)] mt-0.5 whitespace-nowrap tabular-nums">
                 {formatPct(summary.totalLossPercent)} do peso bruto
               </div>
             </div>
             <div className="px-4 sm:px-6 py-4">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Custo Médio Pós-Perda</div>
-              <div className="mt-1 font-mono text-xl font-bold text-red-700 dark:text-red-400 whitespace-nowrap tabular-nums">
+              <div className="text-xs font-medium text-[var(--text-muted)]">Custo Médio Pós-Perda</div>
+              <div className="mt-1 font-mono text-xl font-bold text-[var(--accent-brand)] dark:text-rose-400 whitespace-nowrap tabular-nums">
                 {formatBRL(summary.averageRealCostPerKg)}/kg
               </div>
-              <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5 whitespace-nowrap tabular-nums">
+              <div className="text-xs font-mono text-[var(--text-muted)] mt-0.5 whitespace-nowrap tabular-nums">
                 +{formatPct(summary.costIncreasePercentDueToLoss)} sobre a nota
               </div>
             </div>
             <div className="px-4 sm:px-6 py-4">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Detalhe da Perda</div>
-              <div className="mt-1 font-mono text-xs text-slate-700 dark:text-slate-200 space-y-0.5 tabular-nums">
+              <div className="text-xs font-medium text-[var(--text-muted)]">Detalhe da Perda</div>
+              <div className="mt-1 font-mono text-xs text-zinc-800 dark:text-zinc-200 space-y-0.5 tabular-nums">
                 {summary.boneLostKg > 0 && (
                   <div className="whitespace-nowrap">Ossos: {formatKg(summary.boneLostKg)}</div>
                 )}
@@ -550,25 +574,25 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
           </div>
 
           {/* Mobile (< 768px): cartões por corte com campo editável */}
-          <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800/80">
+          <div className="md:hidden divide-y divide-[var(--border-hairline)]">
             {displayedCuts.map((cut) => (
               <div
                 key={cut.cutId}
-                className={`px-4 py-3 space-y-2.5 ${
-                  isSearchActive ? 'bg-amber-50/40 dark:bg-amber-950/25' : ''
+                className={`px-4 py-3.5 space-y-2.5 ${
+                  isSearchActive ? 'bg-amber-500/8 dark:bg-amber-500/10' : ''
                 }`}
               >
                 <div className="min-w-0">
-                  <div className="text-[13px] font-semibold text-slate-900 dark:text-slate-100">
+                  <div className="text-[13px] font-semibold text-zinc-950 dark:text-zinc-50">
                     {cut.name}
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
                     {cut.notes}
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-3 py-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 min-w-0">
+                <div className="flex items-center justify-between gap-3 rounded-lg bg-[var(--surface-subtle)]/75 border border-[var(--border-hairline)] px-3 py-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 min-w-0">
                     <span>Rendimento (Editável)</span>
                     <InfoTooltip
                       title={`Rendimento: ${cut.name}`}
@@ -594,36 +618,36 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
-                    <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                <div className="grid grid-cols-2 gap-px bg-[var(--border-hairline)] rounded-lg overflow-hidden border border-[var(--border-hairline)]">
+                  <div className="bg-[var(--surface-subtle)]/75 px-3 py-2 min-w-0">
+                    <div className="text-[11px] font-medium text-[var(--text-muted)]">
                       Peso Restante (kg)
                     </div>
-                    <div className="mt-0.5 text-xs font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
+                    <div className="mt-0.5 text-xs font-mono font-semibold text-zinc-950 dark:text-zinc-50 tabular-nums whitespace-nowrap">
                       {formatKg(cut.remainingWeightKg)}
                     </div>
                   </div>
-                  <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
-                    <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                  <div className="bg-[var(--surface-subtle)]/75 px-3 py-2 min-w-0">
+                    <div className="text-[11px] font-medium text-[var(--text-muted)]">
                       Perda Rateada (kg)
                     </div>
                     <div className="mt-0.5 text-xs font-mono text-amber-700 dark:text-amber-400 tabular-nums whitespace-nowrap">
                       {formatKg(cut.lostWeightKg)}
                     </div>
                   </div>
-                  <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
-                    <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                  <div className="bg-[var(--surface-subtle)]/75 px-3 py-2 min-w-0">
+                    <div className="text-[11px] font-medium text-[var(--text-muted)]">
                       Custo Real Médio
                     </div>
-                    <div className="mt-0.5 text-xs font-mono text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                    <div className="mt-0.5 text-xs font-mono text-zinc-700 dark:text-zinc-300 tabular-nums whitespace-nowrap">
                       {formatBRL(cut.uniformRealCostPerKg)}/kg
                     </div>
                   </div>
-                  <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
-                    <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                  <div className="bg-[var(--surface-subtle)]/75 px-3 py-2 min-w-0">
+                    <div className="text-[11px] font-medium text-[var(--text-muted)]">
                       Custo Alocado Corte
                     </div>
-                    <div className="mt-0.5 text-xs font-mono font-semibold text-red-700 dark:text-red-400 tabular-nums whitespace-nowrap">
+                    <div className="mt-0.5 text-xs font-mono font-semibold text-[var(--accent-brand)] dark:text-rose-400 tabular-nums whitespace-nowrap">
                       {formatBRL(cut.allocatedCostPerKg)}/kg
                     </div>
                   </div>
@@ -636,7 +660,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 dark:bg-slate-950/50 border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <tr className="bg-[var(--surface-subtle)]/75 border-b border-[var(--border-hairline)] text-[11px] font-semibold text-[var(--text-muted)]">
                   <th className="py-2.5 pl-6 pr-4">Corte</th>
                   <th className="py-2.5 px-3 text-right">
                     <span className="inline-flex items-center justify-end gap-1">
@@ -672,19 +696,19 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-[13px]">
+              <tbody className="divide-y divide-[var(--border-hairline)] text-[13px]">
                 {displayedCuts.map((cut) => (
                   <tr
                     key={cut.cutId}
                     className={
                       isSearchActive
-                        ? 'bg-amber-50/40 dark:bg-amber-950/25 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors'
-                        : 'hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors'
+                        ? 'bg-amber-500/8 dark:bg-amber-500/10 hover:bg-amber-500/14 transition-colors'
+                        : 'hover:bg-[var(--surface-subtle)]/65 transition-colors'
                     }
                   >
                     <td className="py-2.5 pl-6 pr-4">
-                      <div className="font-medium text-slate-900 dark:text-slate-100">{cut.name}</div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">{cut.notes}</div>
+                      <div className="font-medium text-zinc-950 dark:text-zinc-50">{cut.name}</div>
+                      <div className="text-xs text-[var(--text-muted)]">{cut.notes}</div>
                     </td>
                     <td className="py-2.5 px-3 text-right">
                       <div className="inline-flex items-center justify-end gap-1.5">
@@ -711,16 +735,16 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                         />
                       </div>
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
+                    <td className="py-2.5 px-3 text-right font-mono font-semibold text-zinc-950 dark:text-zinc-50 whitespace-nowrap tabular-nums">
                       {formatKg(cut.remainingWeightKg)}
                     </td>
                     <td className="py-2.5 px-3 text-right font-mono text-amber-700 dark:text-amber-400 whitespace-nowrap tabular-nums">
                       {formatKg(cut.lostWeightKg)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+                    <td className="py-2.5 px-3 text-right font-mono text-[var(--text-muted)] whitespace-nowrap tabular-nums">
                       {formatBRL(cut.uniformRealCostPerKg)}/kg
                     </td>
-                    <td className="py-2.5 pl-3 pr-6 text-right font-mono font-semibold text-red-700 dark:text-red-400 whitespace-nowrap tabular-nums">
+                    <td className="py-2.5 pl-3 pr-6 text-right font-mono font-semibold text-[var(--accent-brand)] dark:text-rose-400 whitespace-nowrap tabular-nums">
                       {formatBRL(cut.allocatedCostPerKg)}/kg
                     </td>
                   </tr>
@@ -734,18 +758,18 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
       {/* Stage 3: Markup */}
       {activeStage === 3 && (!isSearchActive || displayedCuts.length > 0) && (
         <div className="saas-card rounded-xl overflow-hidden">
-          <div className="px-4 sm:px-6 py-5 border-b border-slate-100 dark:border-slate-800/80">
-            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+          <div className="px-4 sm:px-6 py-5 border-b border-[var(--border-hairline)]">
+            <h2 className="font-display text-[15px] sm:text-base font-semibold tracking-[-0.015em] text-zinc-950 dark:text-zinc-50">
               Etapa 03 · Preço de Markup, Despesas Fixas e Ponto de Equilíbrio
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-[var(--text-muted)] mt-1">
               Fórmula pelo divisor comercial: Preço = Custo Real ÷ [1 − (Despesas + Impostos + Margem Líquida)].
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800/80 bg-slate-50/60 dark:bg-slate-950/40 border-b border-slate-100 dark:border-slate-800/80">
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] bg-[var(--surface-subtle)]/55 border-b border-[var(--border-hairline)]">
             <div className="px-4 sm:px-6 py-4">
-              <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex items-center gap-1 text-xs font-medium text-[var(--text-muted)]">
                 <span>Carga Operacional + Impostos</span>
                 <InfoTooltip
                   title="Carga Operacional + Impostos"
@@ -753,19 +777,19 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                   formula="Carga = Despesas Fixas (%) + Impostos/Cartão (%)"
                 />
               </div>
-              <div className="mt-1 font-mono text-xl font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
+              <div className="mt-1 font-mono text-xl font-bold text-zinc-950 dark:text-zinc-50 whitespace-nowrap tabular-nums">
                 {formatPct(
                   summary.batch.costSettings.fixedExpensesPercent +
                     summary.batch.costSettings.taxesAndCardFeesPercent
                 )}
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+              <div className="text-xs text-[var(--text-muted)] mt-0.5 tabular-nums">
                 Fixas {formatPct(summary.batch.costSettings.fixedExpensesPercent)} · Impostos/Cartão{' '}
                 {formatPct(summary.batch.costSettings.taxesAndCardFeesPercent)}
               </div>
             </div>
             <div className="px-4 sm:px-6 py-4">
-              <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex items-center gap-1 text-xs font-medium text-[var(--text-muted)]">
                 <span>Markup Multiplicador Médio</span>
                 <InfoTooltip
                   title="Markup Multiplicador (Divisor)"
@@ -773,26 +797,26 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                   formula="Markup = 1 ÷ [1 − (Carga% + Margem Líq.%)]"
                 />
               </div>
-              <div className="mt-1 font-mono text-xl font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
+              <div className="mt-1 font-mono text-xl font-bold text-zinc-950 dark:text-zinc-50 whitespace-nowrap tabular-nums">
                 {summary.averageMarkupMultiplier.toFixed(2)}x
               </div>
-              <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5 whitespace-nowrap tabular-nums">
+              <div className="text-xs font-mono text-[var(--text-muted)] mt-0.5 whitespace-nowrap tabular-nums">
                 +{formatPct((summary.averageMarkupMultiplier - 1) * 100)} sobre custo real
               </div>
             </div>
             <div className="px-4 sm:px-6 py-4">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Custos Operacionais Rateados</div>
-              <div className="mt-1 font-mono text-xl font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
+              <div className="text-xs font-medium text-[var(--text-muted)]">Custos Operacionais Rateados</div>
+              <div className="mt-1 font-mono text-xl font-bold text-zinc-950 dark:text-zinc-50 whitespace-nowrap tabular-nums">
                 {formatBRL(summary.totalOperationalAndTaxCost)}
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <div className="text-xs text-[var(--text-muted)] mt-0.5">
                 Aluguel, energia câmaras, equipe, impostos
               </div>
             </div>
           </div>
 
           {/* Mobile (< 768px): cartões por corte */}
-          <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800/80">
+          <div className="md:hidden divide-y divide-[var(--border-hairline)]">
             {displayedCuts.map((cut) => {
               const isCritical = cut.marginAlertStatus === 'critical';
               const isWarning = cut.marginAlertStatus === 'warning';
@@ -801,13 +825,13 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
               return (
                 <div
                   key={cut.cutId}
-                  className={`px-4 py-3 space-y-2.5 ${
+                  className={`px-4 py-3.5 space-y-2.5 ${
                     isCritical
-                      ? 'bg-rose-50/50 dark:bg-rose-950/35'
+                      ? 'bg-rose-500/8 dark:bg-rose-500/12'
                       : isWarning
-                        ? 'bg-amber-50/50 dark:bg-amber-950/30'
+                        ? 'bg-amber-500/8 dark:bg-amber-500/10'
                         : isSearchActive
-                          ? 'bg-amber-50/40 dark:bg-amber-950/25'
+                          ? 'bg-amber-500/8 dark:bg-amber-500/10'
                           : ''
                   }`}
                 >
@@ -830,7 +854,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                               ? 'text-rose-800 dark:text-rose-300'
                               : isWarning
                                 ? 'text-amber-800 dark:text-amber-300'
-                                : 'text-slate-900 dark:text-slate-100'
+                                : 'text-zinc-950 dark:text-zinc-50'
                           }
                         >
                           {cut.name}
@@ -838,7 +862,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                       </div>
                     </div>
                     <div className="shrink-0 text-right">
-                      <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                      <div className="text-[11px] font-medium text-[var(--text-muted)]">
                         Markup Multiplicador
                       </div>
                       <div
@@ -847,7 +871,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                             ? 'text-rose-700 dark:text-rose-400'
                             : isWarning
                               ? 'text-amber-700 dark:text-amber-400'
-                              : 'text-slate-900 dark:text-slate-100'
+                              : 'text-zinc-950 dark:text-zinc-50'
                         }`}
                       >
                         {cut.markupMultiplier.toFixed(2)}x
@@ -867,25 +891,25 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                     </p>
                   )}
 
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
-                      <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                  <div className="grid grid-cols-2 gap-px bg-[var(--border-hairline)] rounded-lg overflow-hidden border border-[var(--border-hairline)]">
+                    <div className="bg-[var(--surface-subtle)]/75 px-3 py-2 min-w-0">
+                      <div className="text-[11px] font-medium text-[var(--text-muted)]">
                         Custo Real
                       </div>
-                      <div className="mt-0.5 text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                      <div className="mt-0.5 text-xs font-mono text-zinc-700 dark:text-zinc-300 tabular-nums whitespace-nowrap">
                         {formatBRL(cut.allocatedCostPerKg)}/kg
                       </div>
                     </div>
-                    <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
-                      <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                    <div className="bg-[var(--surface-subtle)]/75 px-3 py-2 min-w-0">
+                      <div className="text-[11px] font-medium text-[var(--text-muted)]">
                         Ponto Equilíbrio (0% Lucro)
                       </div>
                       <div className="mt-0.5 text-xs font-mono text-amber-700 dark:text-amber-400 tabular-nums whitespace-nowrap">
                         {formatBRL(cut.breakEvenPricePerKg)}/kg
                       </div>
                     </div>
-                    <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
-                      <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                    <div className="bg-[var(--surface-subtle)]/75 px-3 py-2 min-w-0">
+                      <div className="text-[11px] font-medium text-[var(--text-muted)]">
                         Markup (%)
                       </div>
                       <div
@@ -894,17 +918,17 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                             ? 'text-rose-700 dark:text-rose-400'
                             : isWarning
                               ? 'text-amber-700 dark:text-amber-400'
-                              : 'text-slate-700 dark:text-slate-300'
+                              : 'text-zinc-700 dark:text-zinc-300'
                         }`}
                       >
                         +{formatPct(cut.markupPercent)}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
-                      <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                    <div className="bg-[var(--surface-subtle)]/75 px-3 py-2 min-w-0">
+                      <div className="text-[11px] font-medium text-[var(--text-muted)]">
                         Referência Mercado
                       </div>
-                      <div className="mt-0.5 text-xs font-mono text-slate-600 dark:text-slate-400 tabular-nums whitespace-nowrap">
+                      <div className="mt-0.5 text-xs font-mono text-[var(--text-muted)] tabular-nums whitespace-nowrap">
                         {cut.marketMarkupBenchmark}
                       </div>
                     </div>
@@ -918,7 +942,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 dark:bg-slate-950/50 border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <tr className="bg-[var(--surface-subtle)]/75 border-b border-[var(--border-hairline)] text-[11px] font-semibold text-[var(--text-muted)]">
                   <th className="py-2.5 pl-6 pr-4">Corte</th>
                   <th className="py-2.5 px-3 text-right">Custo Real</th>
                   <th className="py-2.5 px-3 text-right">
@@ -945,7 +969,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                   <th className="py-2.5 pl-3 pr-6 text-right">Referência Mercado</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-[13px]">
+              <tbody className="divide-y divide-[var(--border-hairline)] text-[13px]">
                 {displayedCuts.map((cut) => {
                   const isCritical = cut.marginAlertStatus === 'critical';
                   const isWarning = cut.marginAlertStatus === 'warning';
@@ -956,16 +980,16 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                       key={cut.cutId}
                       className={
                         isCritical
-                          ? 'bg-rose-50/50 dark:bg-rose-950/35 hover:bg-rose-50/80 dark:hover:bg-rose-950/50 transition-colors'
+                          ? 'bg-rose-500/8 dark:bg-rose-500/12 hover:bg-rose-500/14 transition-colors'
                           : isWarning
-                            ? 'bg-amber-50/50 dark:bg-amber-950/30 hover:bg-amber-50/80 dark:hover:bg-amber-950/45 transition-colors'
+                            ? 'bg-amber-500/8 dark:bg-amber-500/10 hover:bg-amber-500/14 transition-colors'
                             : isSearchActive
-                              ? 'bg-amber-50/40 dark:bg-amber-950/25 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors'
-                              : 'hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors'
+                              ? 'bg-amber-500/8 dark:bg-amber-500/10 hover:bg-amber-500/14 transition-colors'
+                              : 'hover:bg-[var(--surface-subtle)]/65 transition-colors'
                       }
                     >
                       <td className="py-2.5 pl-6 pr-4">
-                        <div className="inline-flex items-center gap-1.5 font-medium text-slate-900 dark:text-slate-100">
+                        <div className="inline-flex items-center gap-1.5 font-medium text-zinc-950 dark:text-zinc-50">
                           {hasAlert && (
                             <AlertTriangle
                               className={`w-4 h-4 shrink-0 ${
@@ -1000,7 +1024,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                           </div>
                         )}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap tabular-nums">
+                      <td className="py-2.5 px-3 text-right font-mono text-zinc-700 dark:text-zinc-300 whitespace-nowrap tabular-nums">
                         {formatBRL(cut.allocatedCostPerKg)}/kg
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono text-amber-700 dark:text-amber-400 whitespace-nowrap tabular-nums">
@@ -1012,7 +1036,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                             ? 'text-rose-700 dark:text-rose-400'
                             : isWarning
                               ? 'text-amber-700 dark:text-amber-400'
-                              : 'text-slate-900 dark:text-slate-100'
+                              : 'text-zinc-950 dark:text-zinc-50'
                         }`}
                       >
                         {cut.markupMultiplier.toFixed(2)}x
@@ -1023,12 +1047,12 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                             ? 'text-rose-700 dark:text-rose-400'
                             : isWarning
                               ? 'text-amber-700 dark:text-amber-400'
-                              : 'text-slate-700 dark:text-slate-300'
+                              : 'text-zinc-700 dark:text-zinc-300'
                         }`}
                       >
                         +{formatPct(cut.markupPercent)}
                       </td>
-                      <td className="py-2.5 pl-3 pr-6 text-right font-mono text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+                      <td className="py-2.5 pl-3 pr-6 text-right font-mono text-xs text-[var(--text-muted)] whitespace-nowrap tabular-nums">
                         {cut.marketMarkupBenchmark}
                       </td>
                     </tr>
@@ -1043,17 +1067,17 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
       {/* Stage 4: Margem Aplicada */}
       {activeStage === 4 && (!isSearchActive || displayedCuts.length > 0) && (
         <div className="saas-card rounded-xl overflow-hidden">
-          <div className="px-4 sm:px-6 py-5 border-b border-slate-100 dark:border-slate-800/80">
-            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+          <div className="px-4 sm:px-6 py-5 border-b border-[var(--border-hairline)]">
+            <h2 className="font-display text-[15px] sm:text-base font-semibold tracking-[-0.015em] text-zinc-950 dark:text-zinc-50">
               Etapa 04 · Margem Aplicada por Corte (Pesquisa de Mercado)
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-[var(--text-muted)] mt-1">
               Cortes nobres trabalham com margens maiores para subsidiar cortes de combate/giro. Edite a Margem Líquida (%) diretamente nos campos com ícone de lápis.
             </p>
           </div>
 
           {/* Mobile (< 768px): cartões por corte com campo editável */}
-          <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800/80">
+          <div className="md:hidden divide-y divide-[var(--border-hairline)]">
             {displayedCuts.map((cut) => {
               const isCritical = cut.marginAlertStatus === 'critical';
               const isWarning = cut.marginAlertStatus === 'warning';
@@ -1062,13 +1086,13 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
               return (
                 <div
                   key={cut.cutId}
-                  className={`px-4 py-3 space-y-2.5 ${
+                  className={`px-4 py-3.5 space-y-2.5 ${
                     isCritical
-                      ? 'bg-rose-50/50 dark:bg-rose-950/35'
+                      ? 'bg-rose-500/8 dark:bg-rose-500/12'
                       : isWarning
-                        ? 'bg-amber-50/50 dark:bg-amber-950/30'
+                        ? 'bg-amber-500/8 dark:bg-amber-500/10'
                         : isSearchActive
-                          ? 'bg-amber-50/40 dark:bg-amber-950/25'
+                          ? 'bg-amber-500/8 dark:bg-amber-500/10'
                           : ''
                   }`}
                 >
@@ -1091,13 +1115,13 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                               ? 'text-rose-800 dark:text-rose-300'
                               : isWarning
                                 ? 'text-amber-800 dark:text-amber-300'
-                                : 'text-slate-900 dark:text-slate-100'
+                                : 'text-zinc-950 dark:text-zinc-50'
                           }
                         >
                           {cut.name}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
                         {CATEGORY_LABEL[cut.category]} ·{' '}
                         <span className="font-mono tabular-nums">
                           Mín: {formatPct(cut.categoryMinNetMarginPercent)} líq.
@@ -1105,7 +1129,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                       </div>
                     </div>
                     <div className="shrink-0 text-right">
-                      <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                      <div className="text-[11px] font-medium text-[var(--text-muted)]">
                         Lucro Líquido / kg
                       </div>
                       <div
@@ -1133,13 +1157,13 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                       {cut.marginAlertReason}
                     </p>
                   ) : (
-                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    <p className="text-xs text-[var(--text-muted)] leading-relaxed">
                       {cut.notes}
                     </p>
                   )}
 
-                  <div className="flex items-center justify-between gap-3 rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-3 py-2">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 min-w-0">
+                  <div className="flex items-center justify-between gap-3 rounded-lg bg-[var(--surface-subtle)]/75 border border-[var(--border-hairline)] px-3 py-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 min-w-0">
                       <span>Margem Líquida (Editável)</span>
                       <InfoTooltip
                         title={`Margem: ${cut.name}`}
@@ -1172,20 +1196,20 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
-                      <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                  <div className="grid grid-cols-2 gap-px bg-[var(--border-hairline)] rounded-lg overflow-hidden border border-[var(--border-hairline)]">
+                    <div className="bg-[var(--surface-subtle)]/75 px-3 py-2 min-w-0">
+                      <div className="text-[11px] font-medium text-[var(--text-muted)]">
                         Margem Mercado (Bruta)
                       </div>
-                      <div className="mt-0.5 text-xs font-mono text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                      <div className="mt-0.5 text-xs font-mono text-zinc-700 dark:text-zinc-300 tabular-nums whitespace-nowrap">
                         {cut.marketGrossMarginRange}
                       </div>
-                      <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
+                      <div className="text-[10px] font-mono text-[var(--text-muted)] tabular-nums whitespace-nowrap">
                         Mín. bruta: {formatPct(cut.categoryMinGrossMarginPercent)}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
-                      <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                    <div className="bg-[var(--surface-subtle)]/75 px-3 py-2 min-w-0">
+                      <div className="text-[11px] font-medium text-[var(--text-muted)]">
                         Margem Bruta Resultante
                       </div>
                       <div
@@ -1194,7 +1218,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                             ? 'text-rose-700 dark:text-rose-400'
                             : isWarning
                               ? 'text-amber-700 dark:text-amber-400'
-                              : 'text-slate-900 dark:text-slate-100'
+                              : 'text-zinc-950 dark:text-zinc-50'
                         }`}
                       >
                         {hasAlert && (
@@ -1220,7 +1244,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 dark:bg-slate-950/50 border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <tr className="bg-[var(--surface-subtle)]/75 border-b border-[var(--border-hairline)] text-[11px] font-semibold text-[var(--text-muted)]">
                   <th className="py-2.5 pl-6 pr-4">Corte</th>
                   <th className="py-2.5 px-3">Categoria</th>
                   <th className="py-2.5 px-3 text-right">Margem Mercado (Bruta)</th>
@@ -1238,7 +1262,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                   <th className="py-2.5 pl-3 pr-6 text-right">Lucro Líquido / kg</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-[13px]">
+              <tbody className="divide-y divide-[var(--border-hairline)] text-[13px]">
                 {displayedCuts.map((cut) => {
                   const isCritical = cut.marginAlertStatus === 'critical';
                   const isWarning = cut.marginAlertStatus === 'warning';
@@ -1249,12 +1273,12 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                       key={cut.cutId}
                       className={
                         isCritical
-                          ? 'bg-rose-50/50 dark:bg-rose-950/35 hover:bg-rose-50/80 dark:hover:bg-rose-950/50 transition-colors'
+                          ? 'bg-rose-500/8 dark:bg-rose-500/12 hover:bg-rose-500/14 transition-colors'
                           : isWarning
-                            ? 'bg-amber-50/50 dark:bg-amber-950/30 hover:bg-amber-50/80 dark:hover:bg-amber-950/45 transition-colors'
+                            ? 'bg-amber-500/8 dark:bg-amber-500/10 hover:bg-amber-500/14 transition-colors'
                             : isSearchActive
-                              ? 'bg-amber-50/40 dark:bg-amber-950/25 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors'
-                              : 'hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors'
+                              ? 'bg-amber-500/8 dark:bg-amber-500/10 hover:bg-amber-500/14 transition-colors'
+                              : 'hover:bg-[var(--surface-subtle)]/65 transition-colors'
                       }
                     >
                       <td className="py-2.5 pl-6 pr-4">
@@ -1275,7 +1299,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                                 ? 'text-rose-800 dark:text-rose-300'
                                 : isWarning
                                   ? 'text-amber-800 dark:text-amber-300'
-                                  : 'text-slate-900 dark:text-slate-100'
+                                  : 'text-zinc-950 dark:text-zinc-50'
                             }
                           >
                             {cut.name}
@@ -1292,18 +1316,18 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                             {cut.marginAlertReason}
                           </div>
                         ) : (
-                          <div className="text-xs text-slate-500 dark:text-slate-400">{cut.notes}</div>
+                          <div className="text-xs text-[var(--text-muted)]">{cut.notes}</div>
                         )}
                       </td>
-                      <td className="py-2.5 px-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-xs text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
                         <div>{CATEGORY_LABEL[cut.category]}</div>
-                        <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400 tabular-nums">
+                        <div className="text-[11px] font-mono text-[var(--text-muted)] tabular-nums">
                           Mín: {formatPct(cut.categoryMinNetMarginPercent)} líq.
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+                      <td className="py-2.5 px-3 text-right font-mono text-xs text-[var(--text-muted)] whitespace-nowrap tabular-nums">
                         <div>{cut.marketGrossMarginRange}</div>
-                        <div className="text-[11px] text-slate-600 dark:text-slate-400">
+                        <div className="text-[11px] text-[var(--text-muted)]">
                           Mín. bruta: {formatPct(cut.categoryMinGrossMarginPercent)}
                         </div>
                       </td>
@@ -1345,7 +1369,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                             ? 'text-rose-700 dark:text-rose-400'
                             : isWarning
                               ? 'text-amber-700 dark:text-amber-400'
-                              : 'text-slate-900 dark:text-slate-100'
+                              : 'text-zinc-950 dark:text-zinc-50'
                         }`}
                       >
                         <span className="inline-flex items-center justify-end gap-1">
@@ -1385,17 +1409,17 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
       {/* Stage 5: Preço Final a Trabalhar */}
       {activeStage === 5 && (!isSearchActive || displayedCuts.length > 0) && (
         <div className="saas-card rounded-xl overflow-hidden">
-          <div className="px-4 sm:px-6 py-5 flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800/80">
+          <div className="px-4 sm:px-6 py-5 flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-hairline)]">
             <div className="min-w-0">
-              <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+              <h2 className="font-display text-[15px] sm:text-base font-semibold tracking-[-0.015em] text-zinc-950 dark:text-zinc-50">
                 Etapa 05 · Preço Final a Trabalhar na Vitrine
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs text-[var(--text-muted)] mt-1">
                 Tabela pronta para o balcão com o peso restante, preço sugerido e campo editável para arredondamento comercial (ex: R$ 49,90).
               </p>
             </div>
             <div className="text-left sm:text-right">
-              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <div className="text-[11px] font-medium text-[var(--text-muted)]">
                 Lucro Líquido Projetado do Lote
               </div>
               <div className="font-mono text-xl font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap tabular-nums">
@@ -1406,7 +1430,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
 
           {/* Mobile (< 768px): cartões por corte com preço editável + totais do lote */}
           <div className="md:hidden">
-            <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <div className="divide-y divide-[var(--border-hairline)]">
               {displayedCuts.map((cut) => {
                 const isCritical = cut.marginAlertStatus === 'critical';
                 const isWarning = cut.marginAlertStatus === 'warning';
@@ -1415,13 +1439,13 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                 return (
                   <div
                     key={cut.cutId}
-                    className={`px-4 py-3 space-y-2.5 ${
+                    className={`px-4 py-3.5 space-y-2.5 ${
                       isCritical
-                        ? 'bg-rose-50/50 dark:bg-rose-950/35'
+                        ? 'bg-rose-500/8 dark:bg-rose-500/12'
                         : isWarning
-                          ? 'bg-amber-50/50 dark:bg-amber-950/30'
+                          ? 'bg-amber-500/8 dark:bg-amber-500/10'
                           : isSearchActive
-                            ? 'bg-amber-50/40 dark:bg-amber-950/25'
+                            ? 'bg-amber-500/8 dark:bg-amber-500/10'
                             : ''
                     }`}
                   >
@@ -1444,18 +1468,18 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                                 ? 'text-rose-800 dark:text-rose-300'
                                 : isWarning
                                   ? 'text-amber-800 dark:text-amber-300'
-                                  : 'text-slate-900 dark:text-slate-100'
+                                  : 'text-zinc-950 dark:text-zinc-50'
                             }
                           >
                             {cut.name}
                           </span>
                         </div>
-                        <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                        <div className="text-[11px] font-mono text-[var(--text-muted)] mt-0.5 tabular-nums">
                           Peso Restante: {formatKg(cut.remainingWeightKg)}
                         </div>
                       </div>
                       <div className="shrink-0 text-right font-mono tabular-nums">
-                        <div className="text-[10px] font-sans font-medium text-slate-500 dark:text-slate-400">
+                        <div className="text-[11px] font-sans font-medium text-[var(--text-muted)]">
                           Lucro Líquido
                         </div>
                         <div
@@ -1485,7 +1509,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                               ? 'text-rose-700 dark:text-rose-400'
                               : isWarning
                                 ? 'text-amber-700 dark:text-amber-400'
-                                : 'text-slate-500 dark:text-slate-400'
+                                : 'text-[var(--text-muted)]'
                           }`}
                         >
                           {formatPct(cut.effectiveNetMarginPercent)} líq.
@@ -1505,8 +1529,8 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                       </p>
                     )}
 
-                    <div className="flex items-center justify-between gap-3 rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-3 py-2">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 min-w-0">
+                    <div className="flex items-center justify-between gap-3 rounded-lg bg-[var(--surface-subtle)]/75 border border-[var(--border-hairline)] px-3 py-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 min-w-0">
                         <span>Preço Vitrine (Editável)</span>
                         <InfoTooltip
                           title={`Preço Final: ${cut.name}`}
@@ -1539,28 +1563,28 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2">
-                      <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
-                        <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                    <div className="grid grid-cols-2 gap-px bg-[var(--border-hairline)] rounded-lg overflow-hidden border border-[var(--border-hairline)]">
+                      <div className="bg-[var(--surface-subtle)]/75 px-3 py-2 min-w-0">
+                        <div className="text-[11px] font-medium text-[var(--text-muted)]">
                           Custo Real
                         </div>
-                        <div className="mt-0.5 text-xs font-mono text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                        <div className="mt-0.5 text-xs font-mono text-zinc-700 dark:text-zinc-300 tabular-nums whitespace-nowrap">
                           {formatBRL(cut.allocatedCostPerKg)}
                         </div>
                       </div>
-                      <div className="rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 min-w-0">
-                        <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                      <div className="bg-[var(--surface-subtle)]/75 px-3 py-2 min-w-0">
+                        <div className="text-[11px] font-medium text-[var(--text-muted)]">
                           Preço Sugerido
                         </div>
-                        <div className="mt-0.5 text-xs font-mono text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                        <div className="mt-0.5 text-xs font-mono text-zinc-700 dark:text-zinc-300 tabular-nums whitespace-nowrap">
                           {formatBRL(cut.suggestedPricePerKg)}
                         </div>
                       </div>
-                      <div className="col-span-2 rounded-lg bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 px-2.5 py-1.5 flex items-center justify-between gap-2 min-w-0">
-                        <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                      <div className="col-span-2 bg-[var(--surface-subtle)]/75 px-3 py-2 flex items-center justify-between gap-2 min-w-0">
+                        <span className="text-[11px] font-medium text-[var(--text-muted)]">
                           Faturamento
                         </span>
-                        <span className="text-xs font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
+                        <span className="text-xs font-mono font-semibold text-zinc-950 dark:text-zinc-50 tabular-nums whitespace-nowrap">
                           {formatBRL(cut.projectedRevenue)}
                         </span>
                       </div>
@@ -1571,48 +1595,48 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
             </div>
 
             {/* Mobile Totals Summary */}
-            <div className="border-t border-slate-200 dark:border-slate-700/80 bg-slate-50/90 dark:bg-slate-950/80 px-4 py-3.5 space-y-2.5">
-              <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+            <div className="border-t border-[var(--border-default)] bg-[var(--surface-subtle)]/80 px-4 py-3.5 space-y-2.5">
+              <div className="text-xs font-semibold text-zinc-950 dark:text-zinc-50">
                 Totais do Lote
               </div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-lg bg-white/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 px-2.5 py-1.5 min-w-0">
-                  <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+              <div className="grid grid-cols-2 gap-px bg-[var(--border-hairline)] rounded-lg overflow-hidden border border-[var(--border-hairline)] text-xs">
+                <div className="bg-[var(--surface-card)] px-3 py-2 min-w-0">
+                  <div className="text-[11px] font-medium text-[var(--text-muted)]">
                     Peso Restante
                   </div>
-                  <div className="mt-0.5 font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
+                  <div className="mt-0.5 font-mono font-semibold text-zinc-950 dark:text-zinc-50 tabular-nums whitespace-nowrap">
                     {formatKg(summary.remainingWeightKg)}
                   </div>
                 </div>
-                <div className="rounded-lg bg-white/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 px-2.5 py-1.5 min-w-0">
-                  <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                <div className="bg-[var(--surface-card)] px-3 py-2 min-w-0">
+                  <div className="text-[11px] font-medium text-[var(--text-muted)]">
                     Investimento Total
                   </div>
-                  <div className="mt-0.5 font-mono font-semibold text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                  <div className="mt-0.5 font-mono font-semibold text-zinc-700 dark:text-zinc-300 tabular-nums whitespace-nowrap">
                     {formatBRL(summary.totalInvestment)}
                   </div>
                 </div>
-                <div className="rounded-lg bg-white/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 px-2.5 py-1.5 min-w-0">
-                  <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                <div className="bg-[var(--surface-card)] px-3 py-2 min-w-0">
+                  <div className="text-[11px] font-medium text-[var(--text-muted)]">
                     Preço Médio Vitrine
                   </div>
-                  <div className="mt-0.5 font-mono font-semibold text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                  <div className="mt-0.5 font-mono font-semibold text-zinc-700 dark:text-zinc-300 tabular-nums whitespace-nowrap">
                     Média{' '}
                     {formatBRL(
                       summary.totalProjectedRevenue / Math.max(0.1, summary.remainingWeightKg)
                     )}
                   </div>
                 </div>
-                <div className="rounded-lg bg-white/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 px-2.5 py-1.5 min-w-0">
-                  <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                <div className="bg-[var(--surface-card)] px-3 py-2 min-w-0">
+                  <div className="text-[11px] font-medium text-[var(--text-muted)]">
                     Faturamento Total
                   </div>
-                  <div className="mt-0.5 font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap">
+                  <div className="mt-0.5 font-mono font-semibold text-zinc-950 dark:text-zinc-50 tabular-nums whitespace-nowrap">
                     {formatBRL(summary.totalProjectedRevenue)}
                   </div>
                 </div>
-                <div className="col-span-2 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 px-2.5 py-2 flex items-center justify-between gap-2 min-w-0">
-                  <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                <div className="col-span-2 bg-[var(--surface-card)] px-3 py-2 flex items-center justify-between gap-2 min-w-0">
+                  <span className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-200">
                     Lucro Líquido Total
                   </span>
                   <span className="font-mono text-sm font-bold text-emerald-700 dark:text-emerald-400 tabular-nums whitespace-nowrap">
@@ -1627,7 +1651,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 dark:bg-slate-950/50 border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <tr className="bg-[var(--surface-subtle)]/75 border-b border-[var(--border-hairline)] text-[11px] font-semibold text-[var(--text-muted)]">
                   <th className="py-2.5 pl-6 pr-4">Corte</th>
                   <th className="py-2.5 px-3 text-right">Peso Restante</th>
                   <th className="py-2.5 px-3 text-right">Custo Real</th>
@@ -1646,7 +1670,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                   <th className="py-2.5 pl-3 pr-6 text-right">Lucro Líquido</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-[13px]">
+              <tbody className="divide-y divide-[var(--border-hairline)] text-[13px]">
                 {displayedCuts.map((cut) => {
                   const isCritical = cut.marginAlertStatus === 'critical';
                   const isWarning = cut.marginAlertStatus === 'warning';
@@ -1657,12 +1681,12 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                       key={cut.cutId}
                       className={
                         isCritical
-                          ? 'bg-rose-50/50 dark:bg-rose-950/35 hover:bg-rose-50/80 dark:hover:bg-rose-950/50 transition-colors'
+                          ? 'bg-rose-500/8 dark:bg-rose-500/12 hover:bg-rose-500/14 transition-colors'
                           : isWarning
-                            ? 'bg-amber-50/50 dark:bg-amber-950/30 hover:bg-amber-50/80 dark:hover:bg-amber-950/45 transition-colors'
+                            ? 'bg-amber-500/8 dark:bg-amber-500/10 hover:bg-amber-500/14 transition-colors'
                             : isSearchActive
-                              ? 'bg-amber-50/40 dark:bg-amber-950/25 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors'
-                              : 'hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors'
+                              ? 'bg-amber-500/8 dark:bg-amber-500/10 hover:bg-amber-500/14 transition-colors'
+                              : 'hover:bg-[var(--surface-subtle)]/65 transition-colors'
                       }
                     >
                       <td className="py-2.5 pl-6 pr-4">
@@ -1683,7 +1707,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                                 ? 'text-rose-800 dark:text-rose-300'
                                 : isWarning
                                   ? 'text-amber-800 dark:text-amber-300'
-                                  : 'text-slate-900 dark:text-slate-100'
+                                  : 'text-zinc-950 dark:text-zinc-50'
                             }
                           >
                             {cut.name}
@@ -1701,13 +1725,13 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                           </div>
                         )}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap tabular-nums">
+                      <td className="py-2.5 px-3 text-right font-mono text-zinc-700 dark:text-zinc-300 whitespace-nowrap tabular-nums">
                         {formatKg(cut.remainingWeightKg)}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+                      <td className="py-2.5 px-3 text-right font-mono text-[var(--text-muted)] whitespace-nowrap tabular-nums">
                         {formatBRL(cut.allocatedCostPerKg)}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap tabular-nums">
+                      <td className="py-2.5 px-3 text-right font-mono text-zinc-700 dark:text-zinc-300 whitespace-nowrap tabular-nums">
                         {formatBRL(cut.suggestedPricePerKg)}
                       </td>
                       <td className="py-2.5 px-3 text-right">
@@ -1742,7 +1766,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                           />
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
+                      <td className="py-2.5 px-3 text-right font-mono text-zinc-950 dark:text-zinc-50 whitespace-nowrap tabular-nums">
                         {formatBRL(cut.projectedRevenue)}
                       </td>
                       <td className="py-2.5 pl-3 pr-6 text-right font-mono whitespace-nowrap tabular-nums">
@@ -1773,7 +1797,7 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                               ? 'text-rose-700 dark:text-rose-400'
                               : isWarning
                                 ? 'text-amber-700 dark:text-amber-400'
-                                : 'text-slate-500 dark:text-slate-400'
+                                : 'text-[var(--text-muted)]'
                           }`}
                         >
                           {formatPct(cut.effectiveNetMarginPercent)} líq.
@@ -1784,22 +1808,22 @@ export const PricingStagesView: React.FC<PricingStagesViewProps> = ({
                 })}
               </tbody>
               <tfoot>
-                <tr className="border-t border-slate-200 dark:border-slate-700/80 font-semibold text-xs sm:text-[13px] bg-slate-50/90 dark:bg-slate-950/80">
-                  <td className="py-3.5 pl-6 pr-4 text-slate-900 dark:text-slate-100 whitespace-nowrap">Totais do Lote</td>
-                  <td className="py-3.5 px-3 text-right font-mono text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
+                <tr className="border-t border-[var(--border-default)] font-semibold text-xs sm:text-[13px] bg-[var(--surface-subtle)]/80">
+                  <td className="py-3.5 pl-6 pr-4 text-zinc-950 dark:text-zinc-50 whitespace-nowrap">Totais do Lote</td>
+                  <td className="py-3.5 px-3 text-right font-mono text-zinc-950 dark:text-zinc-50 whitespace-nowrap tabular-nums">
                     {formatKg(summary.remainingWeightKg)}
                   </td>
-                  <td className="py-3.5 px-3 text-right font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap tabular-nums">
+                  <td className="py-3.5 px-3 text-right font-mono text-zinc-700 dark:text-zinc-300 whitespace-nowrap tabular-nums">
                     {formatBRL(summary.totalInvestment)}
                   </td>
-                  <td className="py-3.5 px-3 text-right font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">—</td>
-                  <td className="py-3.5 px-3 text-right font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap tabular-nums">
+                  <td className="py-3.5 px-3 text-right font-mono text-[var(--text-muted)] whitespace-nowrap">—</td>
+                  <td className="py-3.5 px-3 text-right font-mono text-zinc-700 dark:text-zinc-300 whitespace-nowrap tabular-nums">
                     Média{' '}
                     {formatBRL(
                       summary.totalProjectedRevenue / Math.max(0.1, summary.remainingWeightKg)
                     )}
                   </td>
-                  <td className="py-3.5 px-3 text-right font-mono text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
+                  <td className="py-3.5 px-3 text-right font-mono text-zinc-950 dark:text-zinc-50 whitespace-nowrap tabular-nums">
                     {formatBRL(summary.totalProjectedRevenue)}
                   </td>
                   <td className="py-3.5 pl-3 pr-6 text-right font-mono text-emerald-700 dark:text-emerald-400 whitespace-nowrap tabular-nums">

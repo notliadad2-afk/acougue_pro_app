@@ -136,7 +136,7 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({
             handleOpen('click');
           }
         }}
-        className="p-0.5 text-slate-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 focus-visible:text-red-700 dark:focus-visible:text-red-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 rounded-md transition-colors"
+        className="p-0.5 text-zinc-400 dark:text-zinc-500 hover:text-[var(--accent-brand)] hover:bg-zinc-100/80 dark:hover:bg-white/8 focus-visible:text-[var(--accent-brand)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-outline)] rounded-md transition-colors"
       >
         <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
@@ -160,12 +160,14 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({
             transform: coords.placeAbove ? 'translateY(-100%)' : undefined,
             boxShadow: 'var(--shadow-popover)',
           }}
-          className="fixed z-50 w-72 bg-slate-900 dark:bg-slate-800 text-white rounded-xl border border-slate-700/80 dark:border-slate-600/80 p-3.5 text-left"
+          className="fixed z-50 w-72 bg-[#14171f] dark:bg-[var(--surface-elevated)] text-zinc-50 rounded-xl border border-white/10 dark:border-[var(--border-default)] p-3.5 text-left"
         >
-          <div className="text-xs font-semibold text-white tracking-tight">{title}</div>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">{description}</p>
+          <div className="font-display text-xs font-semibold text-white tracking-tight">
+            {title}
+          </div>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-300">{description}</p>
           {formula && (
-            <div className="mt-2.5 pt-2 border-t border-slate-700/80 font-mono text-[10px] leading-snug text-amber-300 tabular-nums">
+            <div className="mt-2.5 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-[10.5px] leading-snug text-amber-300 tabular-nums">
               {formula}
             </div>
           )}

@@ -490,7 +490,7 @@ export default function App() {
         onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
       />
 
-      <div className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex gap-6 items-start">
+      <div className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 flex gap-5 lg:gap-6 items-start">
         {/* Left Navigation Menu: All Tabs & Sub-options as Clickable Buttons */}
         <LeftSidebarMenu
           activeTab={activeTab}
@@ -592,10 +592,16 @@ export default function App() {
         </main>
       </div>
 
-      <footer className="border-t border-slate-200/80 dark:border-slate-800/90 bg-white/80 dark:bg-slate-900/70 mt-auto transition-colors">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <span>
-            CorteCerto · Gestão e Precificação de Açougue (Bovinos, Suínos, Frango e Caixaria a Vácuo)
+      <footer className="border-t border-[var(--border-hairline)] bg-[var(--surface-card)]/75 mt-auto transition-colors">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
+          <span className="inline-flex items-center gap-2">
+            <span
+              className="w-1.5 h-1.5 rounded-full bg-[var(--accent-brand)] shrink-0"
+              aria-hidden="true"
+            />
+            <span>
+              CorteCerto · Gestão e Precificação de Açougue (Bovinos, Suínos, Frango e Caixaria a Vácuo)
+            </span>
           </span>
           <span>
             Cálculos automáticos baseados em médias técnicas de rendimento e margem de varejo
@@ -623,23 +629,23 @@ export default function App() {
               setPendingReplacement(null);
             }
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overscroll-none bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overscroll-none bg-zinc-950/55 dark:bg-black/75 backdrop-blur-xs"
         >
           <div
             style={{ boxShadow: 'var(--shadow-popover)' }}
-            className="w-full max-w-md max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
+            className="w-full max-w-md max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-xl overflow-hidden"
           >
-            <div className="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div className="shrink-0 px-5 py-4 border-b border-[var(--border-hairline)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/25 flex items-center justify-center shrink-0">
                   <AlertTriangle
-                    className="w-4 h-4 text-amber-700 dark:text-amber-400"
+                    className="w-4 h-4 text-amber-600 dark:text-amber-400"
                     aria-hidden="true"
                   />
                 </div>
                 <h2
                   id="replace-batch-dialog-title"
-                  className="font-display text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100"
+                  className="font-display text-sm sm:text-base font-semibold tracking-[-0.015em] text-zinc-950 dark:text-zinc-50"
                 >
                   {pendingReplacement.actionLabel}
                 </h2>
@@ -648,7 +654,7 @@ export default function App() {
                 type="button"
                 onClick={() => setPendingReplacement(null)}
                 aria-label="Cancelar substituição"
-                className="shrink-0 h-8 w-8 inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="shrink-0 h-8 w-8 inline-flex items-center justify-center text-[var(--text-muted)] hover:text-zinc-950 dark:hover:text-zinc-50 rounded-lg hover:bg-[var(--surface-subtle)] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -657,24 +663,24 @@ export default function App() {
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-3 text-xs">
               <p
                 id="replace-batch-dialog-desc"
-                className="text-slate-600 dark:text-slate-300 leading-relaxed"
+                className="text-[var(--text-secondary)] leading-relaxed"
               >
                 {pendingReplacement.targetDescription} As alterações manuais abaixo serão perdidas:
               </p>
 
-              <ul className="p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/70 space-y-1 text-amber-900 dark:text-amber-200 list-disc list-inside">
+              <ul className="p-3 rounded-lg bg-amber-500/8 border border-amber-500/25 space-y-1 text-amber-900 dark:text-amber-200 list-disc list-inside">
                 {pendingReplacement.changesSummary.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
             </div>
 
-            <div className="shrink-0 px-5 py-3.5 bg-slate-50/70 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-end gap-2.5">
+            <div className="shrink-0 px-5 py-3.5 bg-[var(--surface-subtle)]/70 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-end gap-2.5">
               <button
                 ref={replaceCancelBtnRef}
                 type="button"
                 onClick={() => setPendingReplacement(null)}
-                className="h-9 px-4 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+                className="h-9 px-4 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-[var(--surface-card)] border border-[var(--border-default)] rounded-lg shadow-2xs hover:bg-[var(--surface-subtle)] hover:border-[var(--border-strong)] transition-colors"
               >
                 Cancelar
               </button>
@@ -686,7 +692,7 @@ export default function App() {
                   applyFn();
                   showToast(`Modelo aplicado ao lote ${activeBatch.code}.`, 'info');
                 }}
-                className="h-9 px-4 text-xs font-semibold text-white bg-red-700 dark:bg-red-600 rounded-lg shadow-2xs hover:bg-red-800 dark:hover:bg-red-500 transition-colors"
+                className="h-9 px-4 text-xs font-semibold text-white bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] rounded-lg shadow-2xs transition-colors"
               >
                 Confirmar Substituição
               </button>
@@ -708,23 +714,23 @@ export default function App() {
               setPendingBatchSwitch(null);
             }
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overscroll-none bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overscroll-none bg-zinc-950/55 dark:bg-black/75 backdrop-blur-xs"
         >
           <div
             style={{ boxShadow: 'var(--shadow-popover)' }}
-            className="w-full max-w-md max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
+            className="w-full max-w-md max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col bg-[var(--surface-elevated)] border border-[var(--border-default)] rounded-xl overflow-hidden"
           >
-            <div className="shrink-0 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div className="shrink-0 px-5 py-4 border-b border-[var(--border-hairline)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/25 flex items-center justify-center shrink-0">
                   <ArrowLeftRight
-                    className="w-4 h-4 text-amber-700 dark:text-amber-400"
+                    className="w-4 h-4 text-amber-600 dark:text-amber-400"
                     aria-hidden="true"
                   />
                 </div>
                 <h2
                   id="switch-batch-dialog-title"
-                  className="font-display text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100"
+                  className="font-display text-sm sm:text-base font-semibold tracking-[-0.015em] text-zinc-950 dark:text-zinc-50"
                 >
                   Confirmar troca de lote
                 </h2>
@@ -733,7 +739,7 @@ export default function App() {
                 type="button"
                 onClick={() => setPendingBatchSwitch(null)}
                 aria-label="Continuar no lote atual"
-                className="shrink-0 h-8 w-8 inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="shrink-0 h-8 w-8 inline-flex items-center justify-center text-[var(--text-muted)] hover:text-zinc-950 dark:hover:text-zinc-50 rounded-lg hover:bg-[var(--surface-subtle)] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -742,27 +748,27 @@ export default function App() {
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-3 text-xs">
               <p
                 id="switch-batch-dialog-desc"
-                className="text-slate-600 dark:text-slate-300 leading-relaxed"
+                className="text-[var(--text-secondary)] leading-relaxed"
               >
                 Você realizou alterações neste lote. Elas já foram salvas automaticamente. Deseja realmente abrir outro lote?
               </p>
 
-              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 space-y-1">
-                <div className="text-slate-700 dark:text-slate-200">
+              <div className="p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border-hairline)] space-y-1">
+                <div className="text-zinc-700 dark:text-zinc-200">
                   <span className="font-medium">Lote atual:</span>{' '}
-                  <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                  <span className="font-mono font-semibold text-zinc-950 dark:text-zinc-50">
                     {activeBatch.code}
                   </span>{' '}
                   · {activeBatch.title}
                 </div>
-                <div className="text-slate-700 dark:text-slate-200">
+                <div className="text-zinc-700 dark:text-zinc-200">
                   <span className="font-medium">Abrir lote:</span>{' '}
-                  <span className="font-mono font-semibold text-red-700 dark:text-red-400">
+                  <span className="font-mono font-semibold text-[var(--accent-brand)] dark:text-rose-400">
                     {pendingBatchSwitch.targetBatchCode}
                   </span>{' '}
                   · {pendingBatchSwitch.targetBatchTitle}
                 </div>
-                <ul className="pt-1 text-[11px] text-slate-600 dark:text-slate-400 list-disc list-inside space-y-0.5">
+                <ul className="pt-1 text-[11px] text-[var(--text-muted)] list-disc list-inside space-y-0.5">
                   {pendingBatchSwitch.changesSummary.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
@@ -770,12 +776,12 @@ export default function App() {
               </div>
             </div>
 
-            <div className="shrink-0 px-5 py-3.5 bg-slate-50/70 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-end gap-2.5">
+            <div className="shrink-0 px-5 py-3.5 bg-[var(--surface-subtle)]/70 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-end gap-2.5">
               <button
                 ref={switchContinueBtnRef}
                 type="button"
                 onClick={() => setPendingBatchSwitch(null)}
-                className="h-9 px-4 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+                className="h-9 px-4 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-[var(--surface-card)] border border-[var(--border-default)] rounded-lg shadow-2xs hover:bg-[var(--surface-subtle)] hover:border-[var(--border-strong)] transition-colors"
               >
                 Continuar no lote atual
               </button>
@@ -786,7 +792,7 @@ export default function App() {
                   setPendingBatchSwitch(null);
                   applyFn();
                 }}
-                className="h-9 px-4 text-xs font-semibold text-white bg-red-700 dark:bg-red-600 rounded-lg shadow-2xs hover:bg-red-800 dark:hover:bg-red-500 transition-colors"
+                className="h-9 px-4 text-xs font-semibold text-white bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] rounded-lg shadow-2xs transition-colors"
               >
                 Trocar de lote
               </button>

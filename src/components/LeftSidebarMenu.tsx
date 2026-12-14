@@ -322,29 +322,36 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
   };
 
   const navItemHeaderClass = (isActive: boolean) =>
-    `w-full px-3 py-2 flex items-center justify-between text-left text-[13px] font-medium rounded-lg transition-colors ${
+    `w-full px-2.5 py-2 flex items-center justify-between text-left text-[13px] font-medium rounded-lg transition-colors ${
       isActive
-        ? 'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-400 font-semibold'
-        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
+        ? 'bg-[var(--surface-subtle)] text-zinc-950 dark:text-white font-semibold ring-1 ring-[var(--border-hairline)]'
+        : 'text-zinc-600 dark:text-zinc-300 hover:bg-[var(--surface-subtle)]/75 hover:text-zinc-950 dark:hover:text-white'
+    }`;
+
+  const navItemIconClass = (isActive: boolean) =>
+    `w-4 h-4 shrink-0 transition-colors ${
+      isActive
+        ? 'text-[var(--accent-brand)] dark:text-rose-400'
+        : 'text-zinc-400 dark:text-zinc-500'
     }`;
 
   const subOptionClass = (isSelected: boolean) =>
     `w-full px-2.5 py-1.5 text-left text-xs rounded-md transition-colors flex items-center justify-between ${
       isSelected
-        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold shadow-2xs ring-1 ring-slate-200/80 dark:ring-slate-700'
-        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100'
+        ? 'bg-white dark:bg-[var(--surface-elevated)] text-zinc-950 dark:text-white font-semibold shadow-2xs ring-1 ring-[var(--border-default)]'
+        : 'text-zinc-600 dark:text-zinc-400 hover:bg-[var(--surface-subtle)]/70 hover:text-zinc-950 dark:hover:text-zinc-100'
     }`;
 
   const renderMenuContent = (isDesktopRail: boolean) => {
     const scopePrefix = isDesktopRail ? 'desktop' : 'mobile';
     return (
-    <div className="saas-card rounded-xl overflow-hidden flex flex-col divide-y divide-slate-200/75 dark:divide-slate-800/85">
+    <div className="saas-card rounded-xl overflow-hidden flex flex-col divide-y divide-[var(--border-hairline)]">
       {/* Global Cut Search Bar */}
       <div className="p-3 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor={isDesktopRail ? 'global-cut-search-desktop' : 'global-cut-search-mobile'}
-            className="text-[11px] font-semibold text-slate-500 dark:text-slate-400"
+            className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]"
           >
             Busca de Cortes
           </label>
@@ -358,7 +365,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
               }}
               aria-label="Recolher menu lateral"
               title="Recolher menu lateral"
-              className="p-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
+              className="p-1 text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-[var(--surface-subtle)] rounded-md transition-colors"
             >
               <PanelLeftClose className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -367,7 +374,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
 
         <div className="relative">
           <Search
-            className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -377,7 +384,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
             onChange={(e) => onChangeCutSearchQuery(e.target.value)}
             onKeyDown={handleSearchKeyDown}
             placeholder="Ex: picanha, acém, lombo..."
-            className="w-full h-9 pl-8 pr-9 text-xs bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700/80 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-red-700/20 focus:border-red-700 dark:focus:border-red-400 transition-colors"
+            className="w-full h-9 pl-8 pr-9 text-xs bg-[var(--surface-subtle)] border border-[var(--border-default)] hover:border-[var(--border-strong)] rounded-lg text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:bg-[var(--surface-card)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)] focus:border-[var(--accent-brand)] transition-colors"
           />
           {cutSearchQuery && (
             <button
@@ -385,7 +392,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
               onClick={() => onChangeCutSearchQuery('')}
               aria-label="Limpar busca de corte"
               title="Limpar busca"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7 w-7 inline-flex items-center justify-center rounded-md text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7 w-7 inline-flex items-center justify-center rounded-md text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-white/10 transition-colors"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -393,7 +400,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
         </div>
 
         {cutSearchQuery.trim().length > 0 && (
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 max-h-60 overflow-y-auto">
+          <div className="pt-2.5 border-t border-[var(--border-hairline)] space-y-2 max-h-60 overflow-y-auto sidebar-scroll">
             {searchResults.activeMatches.length > 0 && (
               <div className="space-y-1">
                 <div className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 px-1">
@@ -404,10 +411,10 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                     key={`active-${m.cutId}`}
                     type="button"
                     onClick={() => selectAndClose(() => onJumpToCutInActiveBatch(m.cutName))}
-                    className="w-full px-2.5 py-1.5 text-left text-xs rounded-md bg-red-50/75 dark:bg-red-950/45 hover:bg-red-100/80 dark:hover:bg-red-900/55 text-slate-900 dark:text-slate-100 flex items-center justify-between gap-2 transition-colors"
+                    className="w-full px-2.5 py-1.5 text-left text-xs rounded-md bg-[var(--accent-brand-soft)] hover:bg-[var(--accent-brand)]/15 dark:hover:bg-[var(--accent-brand)]/25 text-zinc-950 dark:text-zinc-100 flex items-center justify-between gap-2 transition-colors"
                   >
                     <span className="font-medium truncate">{m.cutName}</span>
-                    <span className="font-mono text-[11px] text-red-700 dark:text-red-400 shrink-0">
+                    <span className="font-mono text-[11px] font-medium text-[var(--accent-brand)] dark:text-rose-400 shrink-0 tabular-nums">
                       {m.yieldPercent.toFixed(0)}%
                     </span>
                   </button>
@@ -417,7 +424,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
 
             {searchResults.otherMatches.length > 0 && (
               <div className="space-y-1">
-                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 px-1">
+                <div className="text-[11px] font-medium text-[var(--text-muted)] px-1">
                   Em outras peças / caixarias
                 </div>
                 {searchResults.otherMatches.map((m) => (
@@ -427,16 +434,16 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                     onClick={() =>
                       selectAndClose(() => onJumpToCutInTemplate(m.templateId, m.cutName))
                     }
-                    className="w-full px-2.5 py-1.5 text-left text-xs rounded-md bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 transition-colors"
+                    className="w-full px-2.5 py-1.5 text-left text-xs rounded-md bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-zinc-800 dark:text-zinc-200 transition-colors"
                   >
                     <div className="font-medium truncate">{m.cutName}</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    <div className="text-[11px] text-[var(--text-muted)] truncate">
                       {m.proteinLabel} · {m.modeLabel} · {m.templateName}
                     </div>
                   </button>
                 ))}
                 {hiddenOtherMatchesCount > 0 && (
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 px-1 pt-0.5">
+                  <p className="text-[11px] text-[var(--text-muted)] px-1 pt-0.5">
                     Exibindo 6 de {searchResults.totalOtherMatchesCount} cortes encontrados — digite mais para refinar.
                   </p>
                 )}
@@ -445,7 +452,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
 
             {searchResults.activeMatches.length === 0 &&
               searchResults.otherMatches.length === 0 && (
-                <p className="text-xs text-slate-500 dark:text-slate-400 px-1 py-1">
+                <p className="text-xs text-[var(--text-muted)] px-1 py-1">
                   Nenhum corte encontrado para "{cutSearchQuery}".
                 </p>
               )}
@@ -455,7 +462,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
 
       {/* Group 1: Main Workspace Navigation */}
       <nav aria-label="Módulos principais" className="p-2.5 space-y-1">
-        <div className="px-2 pb-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+        <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">
           Navegação
         </div>
 
@@ -472,20 +479,20 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
             className={navItemHeaderClass(activeTab === 'dashboard')}
           >
             <span className="inline-flex items-center gap-2.5">
-              <BarChart3 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <BarChart3 className={navItemIconClass(activeTab === 'dashboard')} aria-hidden="true" />
               Visão Geral
             </span>
             {activeTab === 'dashboard' ? (
-              <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <ChevronDown className="w-3.5 h-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
             ) : (
-              <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" aria-hidden="true" />
+              <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-50" aria-hidden="true" />
             )}
           </button>
 
           {activeTab === 'dashboard' && (
             <div
               id={`${scopePrefix}-nav-dashboard-panel`}
-              className="mt-1 ml-3 pl-2.5 border-l border-slate-200 dark:border-slate-800 space-y-0.5 py-0.5"
+              className="mt-1 ml-3.5 pl-2.5 border-l border-[var(--border-hairline)] space-y-0.5 py-0.5"
             >
               {DASHBOARD_OPTIONS.map((opt) => (
                 <button
@@ -513,20 +520,20 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
             className={navItemHeaderClass(activeTab === 'stages')}
           >
             <span className="inline-flex items-center gap-2.5">
-              <Calculator className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <Calculator className={navItemIconClass(activeTab === 'stages')} aria-hidden="true" />
               Etapas da Precificação
             </span>
             {activeTab === 'stages' ? (
-              <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <ChevronDown className="w-3.5 h-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
             ) : (
-              <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" aria-hidden="true" />
+              <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-50" aria-hidden="true" />
             )}
           </button>
 
           {activeTab === 'stages' && (
             <div
               id={`${scopePrefix}-nav-stages-panel`}
-              className="mt-1 ml-3 pl-2.5 border-l border-slate-200 dark:border-slate-800 space-y-0.5 py-0.5"
+              className="mt-1 ml-3.5 pl-2.5 border-l border-[var(--border-hairline)] space-y-0.5 py-0.5"
             >
               {STAGE_OPTIONS.map((stage) => (
                 <button
@@ -554,13 +561,13 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
             className={navItemHeaderClass(activeTab === 'kanban')}
           >
             <span className="inline-flex items-center gap-2.5">
-              <Kanban className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <Kanban className={navItemIconClass(activeTab === 'kanban')} aria-hidden="true" />
               Quadro Kanban
             </span>
             {activeTab === 'kanban' ? (
-              <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <ChevronDown className="w-3.5 h-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
             ) : (
-              <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" aria-hidden="true" />
+              <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-50" aria-hidden="true" />
             )}
           </button>
 
@@ -569,7 +576,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
               id={`${scopePrefix}-nav-kanban-panel`}
               role="group"
               aria-label="Filtrar Quadro Kanban por proteína"
-              className="mt-1 ml-3 pl-2.5 border-l border-slate-200 dark:border-slate-800 space-y-0.5 py-0.5"
+              className="mt-1 ml-3.5 pl-2.5 border-l border-[var(--border-hairline)] space-y-0.5 py-0.5"
             >
               <button
                 type="button"
@@ -578,7 +585,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                 className={subOptionClass(kanbanProteinFilter === 'all')}
               >
                 <span>Todos os Lotes</span>
-                <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
                   {batches.length}
                 </span>
               </button>
@@ -594,7 +601,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                       className={subOptionClass(kanbanProteinFilter === prot)}
                     >
                       <span>{PROTEIN_LABELS[prot]}</span>
-                      <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                      <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
                         {count}
                       </span>
                     </button>
@@ -616,20 +623,20 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
             className={navItemHeaderClass(activeTab === 'market')}
           >
             <span className="inline-flex items-center gap-2.5">
-              <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <BookOpen className={navItemIconClass(activeTab === 'market')} aria-hidden="true" />
               Tabela de Mercado
             </span>
             {activeTab === 'market' ? (
-              <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <ChevronDown className="w-3.5 h-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
             ) : (
-              <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" aria-hidden="true" />
+              <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-50" aria-hidden="true" />
             )}
           </button>
 
           {activeTab === 'market' && (
             <div
               id={`${scopePrefix}-nav-market-panel`}
-              className="mt-1 ml-3 pl-2.5 border-l border-slate-200 dark:border-slate-800 space-y-2 py-1"
+              className="mt-1 ml-3.5 pl-2.5 border-l border-[var(--border-hairline)] space-y-2 py-1"
             >
               <div
                 role="group"
@@ -638,7 +645,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
               >
                 <div
                   id={`${scopePrefix}-market-protein-label`}
-                  className="px-2 text-[11px] font-medium text-slate-500 dark:text-slate-400"
+                  className="px-2 text-[11px] font-medium text-[var(--text-muted)]"
                 >
                   Por Proteína
                 </div>
@@ -668,11 +675,11 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
               <div
                 role="group"
                 aria-labelledby={`${scopePrefix}-market-mode-label`}
-                className="space-y-0.5 pt-1.5 border-t border-slate-200/70 dark:border-slate-800"
+                className="space-y-0.5 pt-1.5 border-t border-[var(--border-hairline)]"
               >
                 <div
                   id={`${scopePrefix}-market-mode-label`}
-                  className="px-2 text-[11px] font-medium text-slate-500 dark:text-slate-400"
+                  className="px-2 text-[11px] font-medium text-[var(--text-muted)]"
                 >
                   Por Modalidade
                 </div>
@@ -709,7 +716,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
       {/* Group 2: Proteína, Modalidade & Lote Ativo */}
       <div
         ref={isDesktopRail ? undefined : mobileBatchSectionRef}
-        className="p-2.5 bg-slate-50/40 dark:bg-slate-900/40"
+        className="p-2.5 bg-[var(--surface-subtle)]/50"
       >
         <button
           ref={isDesktopRail ? undefined : mobileBatchToggleRef}
@@ -717,13 +724,13 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
           onClick={() => setBatchSelectorOpen((v) => !v)}
           aria-expanded={batchSelectorOpen}
           aria-controls={isDesktopRail ? 'batch-selector-panel-desktop' : 'batch-selector-panel-mobile'}
-          className="w-full px-2.5 py-2 flex items-center justify-between gap-2 text-left text-[13px] font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 rounded-lg transition-colors"
+          className="w-full px-2.5 py-2 flex items-center justify-between gap-2 text-left text-[13px] font-semibold text-zinc-900 dark:text-zinc-100 hover:bg-[var(--surface-hover)]/75 rounded-lg transition-colors"
         >
           <span className="inline-flex items-center gap-2 min-w-0">
-            <Layers className="w-4 h-4 shrink-0 text-red-700 dark:text-red-400" aria-hidden="true" />
+            <Layers className="w-4 h-4 shrink-0 text-[var(--accent-brand)] dark:text-rose-400" aria-hidden="true" />
             <span className="truncate">Tipo de Carne &amp; Lote</span>
           </span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 shrink-0">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)] shrink-0">
             <span>{batchSelectorOpen ? 'Recolher' : 'Expandir'}</span>
             {batchSelectorOpen ? (
               <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -737,13 +744,13 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
           <button
             type="button"
             onClick={() => setBatchSelectorOpen(true)}
-            className="mt-1.5 w-full px-2.5 py-2 text-left rounded-lg bg-white dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
+            className="mt-1.5 w-full px-2.5 py-2 text-left rounded-lg bg-[var(--surface-card)] border border-[var(--border-hairline)] hover:border-[var(--border-default)] transition-colors"
           >
-            <div className="text-[11px] font-mono font-medium text-slate-700 dark:text-slate-200 truncate">
+            <div className="text-[11px] font-mono font-medium text-zinc-800 dark:text-zinc-200 truncate">
               {activeBatch.code} · {PROTEIN_LABELS[activeBatch.protein]} ·{' '}
               {activeBatch.mode === PurchaseMode.DESOSSA ? 'Desossa' : 'Caixaria'}
             </div>
-            <div className="text-[11px] text-red-700 dark:text-red-400 mt-0.5 font-medium">
+            <div className="text-[11px] text-[var(--accent-brand)] dark:text-rose-400 mt-0.5 font-medium">
               Mostrar controles do lote
             </div>
           </button>
@@ -759,14 +766,14 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
             <div className="space-y-1">
               <div
                 id={`${scopePrefix}-batch-protein-label`}
-                className="text-[11px] font-medium text-slate-500 dark:text-slate-400"
+                className="text-[11px] font-medium text-[var(--text-muted)]"
               >
                 Proteína do lote ({activeBatch.code})
               </div>
               <div
                 role="group"
                 aria-labelledby={`${scopePrefix}-batch-protein-label`}
-                className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-slate-950 rounded-lg"
+                className="grid grid-cols-3 gap-1 p-1 bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded-lg"
               >
                 {([ProteinType.BOVINO, ProteinType.SUINO, ProteinType.FRANGO] as ProteinType[]).map(
                   (prot) => {
@@ -779,8 +786,8 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                         onClick={() => onChangeProtein(prot)}
                         className={`py-1.5 px-1.5 text-xs font-medium rounded-md transition-all ${
                           isSelected
-                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-2xs font-semibold'
-                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                            ? 'bg-white dark:bg-[var(--surface-elevated)] text-zinc-950 dark:text-white shadow-2xs ring-1 ring-[var(--border-hairline)] font-semibold'
+                            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200'
                         }`}
                       >
                         {PROTEIN_LABELS[prot]}
@@ -795,14 +802,14 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
             <div className="space-y-1">
               <div
                 id={`${scopePrefix}-batch-mode-label`}
-                className="text-[11px] font-medium text-slate-500 dark:text-slate-400"
+                className="text-[11px] font-medium text-[var(--text-muted)]"
               >
                 Modalidade do lote ({activeBatch.code})
               </div>
               <div
                 role="group"
                 aria-labelledby={`${scopePrefix}-batch-mode-label`}
-                className="grid grid-cols-1 gap-1 p-1 bg-slate-100 dark:bg-slate-950 rounded-lg"
+                className="grid grid-cols-1 gap-1 p-1 bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded-lg"
               >
                 <button
                   type="button"
@@ -810,8 +817,8 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                   onClick={() => onChangeMode(PurchaseMode.DESOSSA)}
                   className={`py-1.5 px-2.5 text-left text-xs font-medium rounded-md transition-all ${
                     activeBatch.mode === PurchaseMode.DESOSSA
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-2xs font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                      ? 'bg-white dark:bg-[var(--surface-elevated)] text-zinc-950 dark:text-white shadow-2xs ring-1 ring-[var(--border-hairline)] font-semibold'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200'
                   }`}
                 >
                   Desossa (Carcaça / Quarto)
@@ -822,8 +829,8 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                   onClick={() => onChangeMode(PurchaseMode.CAIXARIA)}
                   className={`py-1.5 px-2.5 text-left text-xs font-medium rounded-md transition-all ${
                     activeBatch.mode === PurchaseMode.CAIXARIA
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-2xs font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                      ? 'bg-white dark:bg-[var(--surface-elevated)] text-zinc-950 dark:text-white shadow-2xs ring-1 ring-[var(--border-hairline)] font-semibold'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200'
                   }`}
                 >
                   Caixaria (Embalada a Vácuo)
@@ -832,10 +839,10 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
             </div>
 
             {/* Saved Batches Quick Switch */}
-            <div className="space-y-1 pt-2 border-t border-slate-200/70 dark:border-slate-800">
+            <div className="space-y-1.5 pt-2.5 border-t border-[var(--border-hairline)]">
               <div
                 id={`${scopePrefix}-batch-list-label`}
-                className="text-[11px] font-medium text-slate-500 dark:text-slate-400"
+                className="text-[11px] font-medium text-[var(--text-muted)]"
               >
                 Lote Selecionado ({batches.length})
               </div>
@@ -854,13 +861,22 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                       onClick={() => selectAndClose(() => onSelectBatch(b.id))}
                       className={`w-full px-2.5 py-1.5 text-left rounded-lg text-xs transition-colors ${
                         isCurrent
-                          ? 'bg-red-50/80 dark:bg-red-950/45 ring-1 ring-red-200 dark:ring-red-500/40 text-red-700 dark:text-red-400 font-semibold'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/70'
+                          ? 'bg-[var(--surface-card)] ring-1 ring-[var(--accent-brand)]/40 dark:ring-rose-400/45 text-zinc-950 dark:text-white font-semibold shadow-2xs'
+                          : 'text-zinc-700 dark:text-zinc-300 hover:bg-[var(--surface-card)]/85 hover:ring-1 hover:ring-[var(--border-hairline)]'
                       }`}
                     >
                       <div className="truncate">{b.title}</div>
-                      <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                        {b.code} · {b.entryWeightKg} kg
+                      <div className="text-[11px] font-mono tabular-nums text-[var(--text-muted)]">
+                        <span
+                          className={
+                            isCurrent
+                              ? 'text-[var(--accent-brand)] dark:text-rose-400 font-semibold'
+                              : undefined
+                          }
+                        >
+                          {b.code}
+                        </span>{' '}
+                        · {b.entryWeightKg} kg
                       </div>
                     </button>
                   );
@@ -879,7 +895,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
       {/* Desktop Sticky Left Sidebar (Expanded or Collapsed Rail) */}
       <aside
         aria-label="Menu lateral de navegação e opções"
-        className={`hidden lg:block shrink-0 transition-all duration-200 ${
+        className={`hidden lg:block lg:self-stretch shrink-0 transition-all duration-200 ${
           desktopCollapsed ? 'w-14' : 'w-[276px]'
         }`}
       >
@@ -900,11 +916,11 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                   }}
                   aria-label="Expandir menu lateral"
                   title="Expandir menu lateral"
-                  className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white hover:bg-[var(--surface-subtle)] transition-colors"
                 >
                   <PanelLeftOpen className="w-4 h-4" aria-hidden="true" />
                 </button>
-                <div className="w-6 h-px bg-slate-200 dark:bg-slate-800 my-0.5" />
+                <div className="w-6 h-px bg-[var(--border-hairline)] my-0.5" />
                 {(
                   [
                     { id: 'dashboard', label: 'Visão Geral', Icon: BarChart3 },
@@ -924,8 +940,8 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                       title={label}
                       className={`w-9 h-9 inline-flex items-center justify-center rounded-lg transition-colors ${
                         isActive
-                          ? 'bg-red-50 dark:bg-red-950/55 text-red-700 dark:text-red-400'
-                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                          ? 'bg-[var(--surface-subtle)] text-[var(--accent-brand)] dark:text-rose-400 ring-1 ring-[var(--border-default)]'
+                          : 'text-zinc-500 dark:text-zinc-400 hover:bg-[var(--surface-subtle)] hover:text-zinc-950 dark:hover:text-white'
                       }`}
                     >
                       <Icon className="w-4 h-4" aria-hidden="true" />
@@ -939,7 +955,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
           </div>
 
           {!desktopCollapsed && showScrollHint && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 pt-6 pb-2 px-2 flex justify-center rounded-b-xl bg-gradient-to-t from-[var(--surface-canvas)] via-[var(--surface-canvas)]/90 to-transparent">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 pt-6 pb-2 px-2 flex justify-center rounded-b-xl bg-gradient-to-t from-[var(--surface-canvas)] via-[var(--surface-canvas)]/92 to-transparent">
               <button
                 type="button"
                 onClick={() => {
@@ -948,7 +964,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                     behavior: 'smooth',
                   });
                 }}
-                className="pointer-events-auto h-7 px-2.5 rounded-lg text-[11px] font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-sm hover:border-red-400 dark:hover:border-red-500 hover:text-red-700 dark:hover:text-red-400 inline-flex items-center gap-1.5 transition-colors"
+                className="pointer-events-auto h-7 px-2.5 rounded-lg text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 bg-[var(--surface-elevated)] border border-[var(--border-default)] shadow-sm hover:border-[var(--accent-brand)] hover:text-[var(--accent-brand)] dark:hover:text-rose-400 inline-flex items-center gap-1.5 transition-colors"
               >
                 <span>Controles do lote abaixo</span>
                 <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
@@ -962,7 +978,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-40 flex">
           <div
-            className="fixed inset-0 bg-slate-900/45 dark:bg-black/75 backdrop-blur-xs"
+            className="fixed inset-0 bg-zinc-950/55 dark:bg-black/75 backdrop-blur-xs"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
@@ -974,13 +990,14 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
             aria-labelledby="mobile-drawer-title"
             tabIndex={-1}
             onScroll={updateMobileScrollHint}
-            className="relative z-50 w-76 max-w-[86vw] bg-slate-50 dark:bg-slate-950 h-full overflow-y-auto overscroll-contain border-r border-slate-200 dark:border-slate-800 shadow-2xl"
+            style={{ boxShadow: 'var(--shadow-popover)' }}
+            className="relative z-50 w-76 max-w-[86vw] bg-[var(--surface-canvas)] h-full overflow-y-auto overscroll-contain border-r border-[var(--border-hairline)]"
           >
             <div className="p-3 space-y-3">
               <div className="px-2 py-1.5 flex items-center justify-between">
                 <span
                   id="mobile-drawer-title"
-                  className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100"
+                  className="font-display text-sm font-semibold text-zinc-950 dark:text-zinc-100"
                 >
                   Menu de Navegação
                 </span>
@@ -988,7 +1005,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                   ref={mobileDrawerCloseBtnRef}
                   type="button"
                   onClick={onCloseMobile}
-                  className="h-8 px-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                  className="h-8 px-2.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-white/10 rounded-lg transition-colors"
                 >
                   Fechar
                 </button>
@@ -997,7 +1014,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
             </div>
 
             {showMobileScrollHint && (
-              <div className="pointer-events-none sticky inset-x-0 bottom-0 z-10 -mt-14 pt-4 pb-3 px-3 flex justify-center bg-gradient-to-t from-slate-50 via-slate-50/90 to-transparent dark:from-slate-950 dark:via-slate-950/90">
+              <div className="pointer-events-none sticky inset-x-0 bottom-0 z-10 -mt-14 pt-4 pb-3 px-3 flex justify-center bg-gradient-to-t from-[var(--surface-canvas)] via-[var(--surface-canvas)]/92 to-transparent">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -1023,7 +1040,7 @@ export const LeftSidebarMenu: React.FC<LeftSidebarMenuProps> = ({
                       mobileBatchToggleRef.current?.focus({ preventScroll: true });
                     }
                   }}
-                  className="pointer-events-auto h-7 px-2.5 rounded-lg text-[11px] font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-sm hover:border-red-400 dark:hover:border-red-500 hover:text-red-700 dark:hover:text-red-400 inline-flex items-center gap-1.5 transition-colors"
+                  className="pointer-events-auto h-7 px-2.5 rounded-lg text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 bg-[var(--surface-elevated)] border border-[var(--border-default)] shadow-sm hover:border-[var(--accent-brand)] hover:text-[var(--accent-brand)] dark:hover:text-rose-400 inline-flex items-center gap-1.5 transition-colors"
                 >
                   <span>Controles do lote abaixo</span>
                   <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />

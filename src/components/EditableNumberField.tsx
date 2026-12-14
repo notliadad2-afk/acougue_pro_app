@@ -191,36 +191,41 @@ export const EditableNumberField: React.FC<EditableNumberFieldProps> = ({
 
   const containerTheme =
     status === 'critical'
-      ? 'bg-rose-50/75 dark:bg-rose-950/50 border-rose-400/90 dark:border-rose-500/75 hover:border-rose-500 dark:hover:border-rose-400 focus-within:border-rose-600 focus-within:ring-2 focus-within:ring-rose-600/15'
+      ? 'bg-rose-50/70 dark:bg-rose-500/12 border-rose-300 dark:border-rose-500/55 hover:border-rose-400 dark:hover:border-rose-400/80 focus-within:border-rose-600 dark:focus-within:border-rose-400 focus-within:ring-2 focus-within:ring-rose-500/20'
       : status === 'warning'
-        ? 'bg-amber-50/75 dark:bg-amber-950/45 border-amber-400/90 dark:border-amber-500/70 hover:border-amber-500 dark:hover:border-amber-400 focus-within:border-amber-600 focus-within:ring-2 focus-within:ring-amber-600/15'
+        ? 'bg-amber-50/70 dark:bg-amber-500/10 border-amber-300/90 dark:border-amber-400/50 hover:border-amber-400 dark:hover:border-amber-400/75 focus-within:border-amber-600 dark:focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-500/20'
         : highlight
-          ? 'bg-amber-50/60 dark:bg-amber-950/35 border-amber-400/80 dark:border-amber-500/60 hover:border-amber-500 focus-within:border-red-700 dark:focus-within:border-red-400 focus-within:ring-2 focus-within:ring-red-700/15'
-          : 'bg-white dark:bg-slate-950/90 border-red-300/80 dark:border-red-500/50 hover:border-red-500 dark:hover:border-red-400 focus-within:border-red-700 dark:focus-within:border-red-400 focus-within:ring-2 focus-within:ring-red-700/15';
+          ? 'bg-amber-50/60 dark:bg-amber-500/10 border-amber-300/85 dark:border-amber-400/45 hover:border-amber-400 dark:hover:border-amber-400/70 focus-within:border-[var(--accent-brand)] focus-within:ring-2 focus-within:ring-[var(--focus-ring)]'
+          : 'bg-white dark:bg-[var(--surface-subtle)] border-zinc-200/95 dark:border-white/12 hover:border-zinc-300 dark:hover:border-white/24 focus-within:border-[var(--accent-brand)] focus-within:ring-2 focus-within:ring-[var(--focus-ring)]';
 
   const pencilColor =
     status === 'critical'
       ? 'text-rose-600 dark:text-rose-400'
       : status === 'warning'
         ? 'text-amber-600 dark:text-amber-400'
-        : 'text-red-600/75 dark:text-red-400/85';
+        : highlight
+          ? 'text-amber-600 dark:text-amber-400'
+          : 'text-zinc-400 dark:text-zinc-500 group-hover/editable:text-[var(--accent-brand)] group-focus-within/editable:text-[var(--accent-brand)]';
 
   const inputTextColor =
     status === 'critical'
       ? 'text-rose-800 dark:text-rose-200'
       : status === 'warning'
         ? 'text-amber-800 dark:text-amber-200'
-        : 'text-slate-900 dark:text-slate-100';
+        : 'text-zinc-900 dark:text-zinc-100';
 
   return (
     <label
-      className={`editable-box inline-flex items-center gap-1.5 rounded-lg border shadow-2xs transition-all duration-150 cursor-text ${
+      className={`editable-box group/editable inline-flex items-center gap-1.5 rounded-lg border shadow-2xs transition-all duration-150 cursor-text ${
         compact ? 'h-8 px-2' : 'h-9 px-2.5'
       } ${containerTheme} ${className}`}
     >
-      <Pencil className={`w-3 h-3 ${pencilColor} shrink-0`} aria-hidden="true" />
+      <Pencil
+        className={`w-3 h-3 ${pencilColor} transition-colors duration-150 shrink-0`}
+        aria-hidden="true"
+      />
       {prefix && (
-        <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 select-none shrink-0">
+        <span className="text-[11px] font-mono font-medium text-zinc-500 dark:text-zinc-400 select-none shrink-0">
           {prefix}
         </span>
       )}
@@ -243,7 +248,7 @@ export const EditableNumberField: React.FC<EditableNumberFieldProps> = ({
         } ${align === 'right' ? 'text-right' : 'text-left'}`}
       />
       {suffix && (
-        <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 select-none shrink-0">
+        <span className="text-[11px] font-mono font-medium text-zinc-500 dark:text-zinc-400 select-none shrink-0">
           {suffix}
         </span>
       )}
